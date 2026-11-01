@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "318755013006",
+    "project_id": "jhotpot-hisab",
+    "storage_bucket": "jhotpot-hisab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:318755013006:android:060b8216a79eb8ebb9a4df",
+        "android_client_info": {
+          "package_name": "com.cavelen.jhotpothisab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATIwPKqrQ9QxyhkRWzKTKZHhznIjEGjxA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,21 @@
+.DS_Store
+*.log
+
+# Built apps go to GitHub Releases, not into git
+*.apk
+*.aab
+*.idsig
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+
+# Android / Gradle build output
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+.idea/
+*.iml
