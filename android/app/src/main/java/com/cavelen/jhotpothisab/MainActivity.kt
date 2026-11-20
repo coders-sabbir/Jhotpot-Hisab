@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -225,5 +226,9 @@ private fun createLocalizedContext(base: Context, language: AppLanguage): Contex
     val locale = Locale(language.code)
     val config = Configuration(base.resources.configuration)
     config.setLocale(locale)
-    return base.createConfigurationContext(config)
+    // Keep the Activity in the context chain so permission launchers and dialogs
+    // can find their ActivityResultRegistryOwner after applying the app language.
+    return ContextThemeWrapper(base, 0).apply {
+        applyOverrideConfiguration(config)
+    }
 }
