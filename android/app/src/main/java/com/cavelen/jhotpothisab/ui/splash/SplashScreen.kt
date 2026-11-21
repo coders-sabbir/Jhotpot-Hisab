@@ -1,6 +1,5 @@
 package com.cavelen.jhotpothisab.ui.splash
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,13 +37,9 @@ import androidx.compose.ui.unit.sp
 import com.cavelen.jhotpothisab.R
 import com.cavelen.jhotpothisab.ui.theme.DarkAppBackground
 import com.cavelen.jhotpothisab.ui.theme.DarkBrightMint
-import com.cavelen.jhotpothisab.ui.theme.DarkCardBorder
 import com.cavelen.jhotpothisab.ui.theme.DarkPrimaryAccent
 import com.cavelen.jhotpothisab.ui.theme.DarkPrimaryText
-import com.cavelen.jhotpothisab.ui.theme.DarkSecondarySurface
-import com.cavelen.jhotpothisab.ui.theme.DarkSecondaryText
 import com.cavelen.jhotpothisab.ui.theme.JhotpotDimens
-import com.cavelen.jhotpothisab.ui.theme.JhotpotShapes
 import kotlinx.coroutines.delay
 
 @Composable
@@ -124,25 +118,6 @@ fun SplashScreen(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
-            )
-        }
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = JhotpotDimens.SpaceSm)
-                .testTag("splash_powered_by"),
-            shape = JhotpotShapes.Input,
-            color = DarkSecondarySurface,
-            border = BorderStroke(JhotpotDimens.BorderWidth, DarkCardBorder)
-        ) {
-            Text(
-                text = stringResource(R.string.powered_by_company),
-                color = DarkSecondaryText,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = JhotpotDimens.SpaceSm)
             )
         }
     }

@@ -88,9 +88,9 @@ fun CustomCalculatorKeyboard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            DigitButton("7", "key_7", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_7) }
-            DigitButton("8", "key_8", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_8) }
-            DigitButton("9", "key_9", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_9) }
+            DigitButton("1", "key_1", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_1) }
+            DigitButton("2", "key_2", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_2) }
+            DigitButton("3", "key_3", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_3) }
         }
 
         Row(
@@ -106,9 +106,9 @@ fun CustomCalculatorKeyboard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            DigitButton("1", "key_1", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_1) }
-            DigitButton("2", "key_2", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_2) }
-            DigitButton("3", "key_3", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_3) }
+            DigitButton("7", "key_7", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_7) }
+            DigitButton("8", "key_8", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_8) }
+            DigitButton("9", "key_9", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_9) }
         }
 
         Row(
