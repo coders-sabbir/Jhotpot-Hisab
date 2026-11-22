@@ -160,7 +160,6 @@ class LocalizationAccessibilityMatrixTest {
     fun foldableVerticalHingeSpec_enablesTwoPaneLayoutWithRespectToHingeBounds() {
         val posture = FoldablePosture(
             hasVerticalHinge = true,
-            isSeparating = true,
             hingeBoundsLeftDp = 408.dp,
             hingeGapDp = 24.dp
         )
