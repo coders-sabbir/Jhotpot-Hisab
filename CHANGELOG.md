@@ -2,6 +2,20 @@
 
 What changed in each version of Jhotpot Hisab. The APK for each version is attached to its GitHub Release.
 
+## v2 — 1.0.1 (2026-11-23)
+
+Bug fixes and tests.
+
+### Fixed
+- Settings: the notification permission prompt and dialogs work again after the app language is changed
+- Keypad digits now run 1-2-3 on top, like a phone keypad
+- Splash screen: removed the "Powered by" badge at the bottom
+
+### Tests and CI
+- New MainActivity regression tests (Settings navigation, saved theme)
+- The UI test suite compiles again (one test did not compile in 1.0.0)
+- GitHub Actions also runs the Settings tests on an Android 15 emulator and uploads the reports and screenshots
+
 ## v1 — 1.0.0 (2026-11-19)
 
 First release.
