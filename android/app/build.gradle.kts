@@ -45,6 +45,13 @@ android {
         jvmTarget = "17"
     }
 
+    bundle {
+        language {
+            // Both in-app languages must be available offline, including Play installations.
+            enableSplit = false
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = false
