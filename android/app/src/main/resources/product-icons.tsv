@@ -1,0 +1,721 @@
+# Product pictograms from Unicode CLDR 47 (en, bn) and Emoji 16.0, with local retail aliases. See unicode-license.txt.
+# https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-annotations-full
+# https://www.unicode.org/Public/emoji/16.0/emoji-test.txt
+🐵	monkey face	বাঁদরের মুখ
+🐒	monkey	বাঁদর
+🦍	gorilla	গোরিলা
+🦧	orangutan	ওরাংওটান
+🐶	dog face	কুকুরের মুখ
+🐕	dog	কুকুর
+🦮	guide dog	পথপ্রদর্শক কুকুর
+🐕‍🦺	service dog	সার্ভিস ডগ
+🐩	poodle	পুডল
+🐺	wolf	নেকড়ে
+🦊	fox	শেয়াল
+🦝	raccoon	রেকুন
+🐱	cat face	বিড়ালের মুখ
+🐈	cat	বিড়াল
+🐈‍⬛	black cat	কালো বেড়াল
+🦁	lion	সিংহের মুখ
+🐯	tiger face	বাঘের মুখ
+🐅	tiger	বাঘ
+🐆	leopard	চিতাবাঘ
+🐴	horse face	ঘোড়ার মুখ
+🫎	moose	মুস
+🫏	donkey	গাধা
+🐎	horse	ঘোড়া
+🦄	unicorn	ইউনিকর্ন
+🦓	zebra	জেব্রা
+🦌	deer	হরিণ
+🦬	bison	বন্য ষাঁড়
+🐮	cow face	গরুর মুখ
+🐂	ox	ষাড়
+🐃	water buffalo	জলহস্তী
+🐄	cow	গরু
+🐷	pig face	শূকরের মুখ
+🐖	pig	শূকর
+🐗	boar	বন্য শূকর
+🐽	pig nose	শূকরের নাক
+🐏	ram	রামছাগল
+🐑	ewe	ভেড়া
+🐐	goat	ছাগল
+🐪	camel	উট
+🐫	two-hump camel	দুই কুঁজবিশিষ্ট উট
+🦙	llama	লামা
+🦒	giraffe	জিরাফ
+🐘	elephant	হাতি
+🦣	mammoth	লুপ্ত লোমশ হাতি
+🦏	rhinoceros	গণ্ডার
+🦛	hippopotamus	হিপোপটেমাস
+🐭	mouse face	ইঁদুরের মুখ
+🐁	ইঁদুর
+🐀	rat	ইঁদুর,মাউস
+🐹	hamster	হ্যামস্টার
+🐰	rabbit face	খরগোসের মুখ
+🐇	rabbit	খরগোস
+🐿️	chipmunk	কাঠবিড়ালি
+🦫	beaver	বিভার
+🦔	hedgehog	শজারু
+🦇	bat	বাঁদুর
+🐻	bear	ভল্লুক
+🐻‍❄️	polar bear	পোলার বিয়ার
+🐨	koala	কোয়ালা
+🐼	panda	পান্ডা
+🦥	sloth	স্লথ
+🦦	otter	উদ্বিড়াল
+🦨	skunk	স্কাংক
+🦘	kangaroo	ক্যাঙ্গারু
+🦡	badger	ব্যাজার
+🐾	paw prints	প প্রিন্ট
+🦃	turkey	টার্কি ,টার্কি মোরগ
+🐔	চিকেন
+🐓	rooster	মোরগ
+🐣	hatching chick	হ্যাচিং চিক
+🐤	baby chick	বেবি চিক
+🐥	front-facing baby chick	সামনের দিকে মুখ করা বেবি চিক
+🐦	bird	পাখি
+🐧	penguin	পেঙ্গুইন
+🕊️	dove	পায়রা
+🦅	eagle	ঈগল
+🦆	duck	হাঁস
+🦢	swan	রাজহাঁস
+🦉	owl	পেঁচা
+🦤	dodo	ডোডো
+🪶	feather	পালক
+🦩	flamingo	মরাল
+🦚	peacock	ময়ূর
+🦜	parrot	তোতাপাখি
+🪽	wing	ডানা
+🐦‍⬛	black bird	কাক
+🪿	goose	পাতিহাঁস
+🐦‍🔥	phoenix	ফিনিক্স পাখি
+🐸	frog	ব্যাঙ
+🐊	crocodile	কুমির
+🐢	turtle	কচ্ছপ
+🦎	lizard	টিকটিকি
+🐍	snake	সাপ
+🐲	dragon face	ড্রাগনের মুখ
+🐉	dragon	ড্রাগন
+🦕	sauropod	সরোপড
+🦖	T-Rex	টি-রেক্স
+🐳	spouting whale	উৎসারিত তিমি
+🐋	whale	তিমি
+🐬	dolphin	ডলফিন
+🦭	seal	সিল
+🐟	fish	মাছ	রুই	কাতলা	ইলিশ	তেলাপিয়া	পাঙ্গাস	hilsa	rohu	salmon	তেলাপিয়া	ইলিশ মাছ	কই মাছ	পুঁটি	পাঙাশ	tilapia	tuna	mach	maach	machh	maachh	ilish
+🐠	tropical fish	ট্রপিক্যাল মাছ
+🐡	blowfish	ব্লোফিশ
+🦈	shark	হাঙ্গর
+🐙	octopus	অক্টোপাস
+🐚	spiral shell	ঝিনুকের খোলস
+🪸	coral	প্রবাল
+🪼	jellyfish	জেলিফিশ
+🦀	crab	কাঁকড়া
+🦞	lobster	গলদা চিংড়ি
+🦐	shrimp	prawn	চিংড়ি	চিংড়ি
+🦑	squid	স্কুইড
+🦪	oyster	ওয়েস্টার
+🐌	snail	শামুক
+🦋	butterfly	প্রজাপতি
+🐛	bug	ক্ষুদ্র কীট
+🐜	ant	পিপড়ে
+🐝	honeybee	মৌমাছি
+🪲	beetle	গুবরে পোকা
+🐞	lady beetle	লেডি ব্যাটেল
+🦗	cricket	ঝিঁঝি পোকা
+🪳	cockroach	আরসোলা
+🕷️	spider	মাকড়সা
+🕸️	spider web	মাকড়সার জাল
+🦂	scorpion	বৃশ্চিক রাশি
+🦟	mosquito	মশা
+🪰	fly	মাছি
+🪱	worm	পোকা
+🦠	microbe	জীবাণু
+💐	bouquet	ফুলের তোড়া
+🌸	cherry blossom	চেরি ব্লজম
+💮	white flower	সাদা ফুল
+🪷	lotus	পদ্ম
+🏵️	rosette	ফিতে দিয়ে তৈরি গোলাপের ব্যাজ
+🌹	rose	গোলাপ
+🥀	wilted flower	নেতানো ফুল
+🌺	hibiscus	জবা
+🌻	sunflower	সূর্যমুখি
+🌼	blossom	ফুল
+🌷	tulip	টিউলিপ
+🪻	hyacinth	হাইসিন্থ
+🌱	seedling	চারা গাছ
+🪴	potted plant	টবে লাগানো গাছ
+🌲	evergreen tree	চিরহরিৎ
+🌳	deciduous tree	পর্ণমোচী গাছ
+🌴	palm tree	পাম গাছ
+🌵	cactus	ক্যাকটাস
+🌾	sheaf of rice	ধানের আঁটি	flour	wheat	atta	maida	আটা	ময়দা	ময়দা	গম	সুজি	semolina	oats	ওটস	cornflour	কর্নফ্লাওয়ার
+🌿	herb	ঔষধি	coriander	mint	spices	spice	ধনেপাতা	ধনিয়া	জিরা	মসলা	মশলা	হলুদ	turmeric	cumin
+☘️	shamrock	শামরক
+🍀	four leaf clover	চারটি পাতার ত্রিপত্রবিশেষ
+🍁	maple leaf	ম্যাপেল পাতা
+🍂	fallen leaf	পাতা পড়া
+🍃	leaf fluttering in wind	বাতাসের মধ্যে পাতা ওড়া
+🪹	empty nest	শূন্য পাখির বাসা
+🪺	nest with eggs	পাখির ডিম সহ পাখির বাসা
+🍄	mushroom	মাশরুম
+🪾	leafless tree	পাতাহীন গাছ
+🍇	grapes	grape	আঙুর	আঙ্গুর
+🍈	melon	ফুটি	বাঙ্গি	বেল	wood apple
+🍉	watermelon	তরমুজ
+🍊	tangerine	কমলা লেবু	orange	oranges	কমলা	মাল্টা
+🍋	lemon	lemons	লেবু	lebu
+🍋‍🟩	lime	পাতিলেবু
+🍌	banana	bananas	কলা	kola
+🍍	pineapple	আনারস
+🥭	mango	mangoes	আম	papaya	পেঁপে	পেপে	পেয়ারা	পেয়ারা	guava	কাঁঠাল	jackfruit	aam
+🍎	red apple	লাল আপেল	apple	apples	আপেল	apel
+🍏	green apple	সবুজ আপেল
+🍐	pear	নাশপাতি
+🍑	peach	পিচ
+🍒	cherries	চেরি	lychee	litchi	লিচু	বরই	কুল
+🍓	strawberry	স্ট্রবেরি
+🫐	blueberries	ব্লুবেরি
+🥝	kiwi fruit	কিউই ফল
+🍅	tomato	tomatoes	টমেটো
+🫒	olive	অলিভ
+🥥	coconut	নারকেল	ডাব
+🥑	avocado	অ্যাভোক্যাডো
+🍆	eggplant	aubergine	brinjal	বেগুন	begun
+🥔	potato	potatoes	আলু	alu	aloo
+🥕	carrot	গাজর
+🌽	ear of corn	ভুট্টার কান
+🌶️	hot pepper	ঝাল লঙ্কা	chili	chilli	pepper powder	মরিচ	লঙ্কা	কাঁচামরিচ	শুকনা মরিচ
+🫑	bell pepper	ক্যাপসিকাম
+🥒	cucumber	শসা	লাউ	ঝিঙে	করলা	পটল	চিচিঙ্গা	gourd	okra	ঢেঁড়স	ঢেঁড়স
+🥬	leafy green	সবুজ শাক পাতা	cabbage	spinach	greens	বাঁধাকপি	শাক	পালং	লাল শাক
+🥦	broccoli	cauliflower	ব্রকলি	ফুলকপি
+🧄	garlic	রসুন	roshun	rosun
+🧅	onion	onions	পেঁয়াজ	পিঁয়াজ	পেঁয়াজ	peyaj	piyaj	peyaz
+🥜	চিনাবাদাম	peanuts	বাদাম	কাজু	almonds	almond	cashew	pistachio	পেস্তা
+🫘	বিনস	beans	lentils	dal	ডাল	মসুর	মুগ	ছোলা	মাষকলাই	chickpeas	chickpea	kidney bean	chana	বুট	রাজমা	daal	mosur dal	mug dal
+🌰	chestnut	একপ্রকারের বাদাম
+🫚	ginger root	আদা মূল	ginger	আদা
+🫛	pea pod	মটর শুঁটি	peas	মটরশুঁটি	শিম	বরবটি
+🍄‍🟫	brown mushroom	বাদামি মাশরুম
+🫜	root vegetable	মূলজ সব্জি
+🍞	bread	পাউরুটি	রুটি
+🥐	croissant	ক্রোসিয়ান্ট
+🥖	baguette bread	ব্যাগ্যাট	bun	বান	baguette
+🫓	flatbread	ফ্ল্যাটব্রেড	paratha	chapati	naan	পরোটা	নান
+🥨	pretzel	প্রেটজেল
+🥯	bagel	বেগেল
+🥞	pancakes	প্যানকেক
+🧇	waffle	ওয়াফেল
+🧀	cheese wedge	চীজ ওয়েজ	cheese	পনির	চিজ
+🍖	meat on bone	হাড়ের উপর মাংস
+🍗	poultry leg	পোল্ট্রির পা	chicken	poultry	মুরগি	মুরগী	মুরগির মাংস	পোলট্রি	ব্রয়লার	ব্রয়লার	ব্রয়লার মুরগি	murgi	murgir mangsho
+🥩	cut of meat	মাংশের টুকরো	beef	meat	mutton	গরুর মাংস	খাসির মাংস	মাংস	mangsho	gorur mangsho	khashir mangsho
+🥓	bacon	বেকন
+🍔	hamburger	হ্যামবার্গার
+🍟	french fries	ফ্রেঞ্চ ফ্রাই	chips	চিপস
+🍕	pizza	পিজা
+🌭	hot dog	হট ডগ
+🥪	sandwich	স্যান্ডউইচ
+🌮	taco	ট্যাকো
+🌯	burrito	বুরিটো
+🫔	tamale	তামালে
+🥙	stuffed flatbread	পুর ভরা পাউরুটি
+🧆	falafel	ফলাফেল
+🥚	egg	eggs	ডিম	dim	deem	murgir dim	hasher dim
+🍳	cooking	রান্না করা	pan	frying pan	কড়াই	কড়াই
+🥘	shallow pan of food
+🍲	pot of food	খাদ্যের পাত্র
+🫕	fondue	ফন্ডু
+🥣	bowl with spoon	বাটি আর চামচ
+🥗	green salad	গ্রিন স্যালাদ
+🍿	popcorn	পপকর্ণ
+🧈	butter	ghee	মাখন	ঘি
+🧂	salt	লবণ	লবন	নুন	lobon	loban	nun
+🥫	canned food	ক্যানজাত খাদ্য
+🍱	bento box	বেন্তো বাক্স
+🍘	rice cracker	চালের পাপড়
+🍙	rice ball	ভাতের বল
+🍚	cooked rice	রান্না করা ভাত	rice	চাল	ভাত	বাসমতি	মিনিকেট	নাজিরশাইল	পোলাও চাল	আতপ চাল	মুড়ি	মুড়ি	চিড়া	চিড়া	খই	puffed rice	flattened rice	basmati rice	chal	chaal	bhat	bhaat
+🍛	curry rice	ভাত তরকারি
+🍜	steaming bowl	স্টিম করার বাটি	noodles	pasta	নুডলস	পাস্তা
+🍝	spaghetti	স্প্যাগেটি
+🍠	roasted sweet potato	রোস্ট করা মিষ্টি আলু
+🍢	oden	ওডেন
+🍣	sushi	সুশি
+🍤	fried shrimp	ভাজা চিংড়ি
+🍥	fish cake with swirl	ঘূর্ণিত হওয়া ফিশ কেক
+🥮	moon cake	মুন কেক
+🍡	dango	ডাঙ্গো
+🥟	dumpling	মোমো
+🥠	fortune cookie	ফরচুন কুকি
+🥡	takeout box	খাবার নিয়ে যাওয়ার বক্স
+🍦	soft ice cream	সফ্ট আইস ক্রিম	ice cream	আইসক্রিম
+🍧	shaved ice	শেভড আইস
+🍨	আইস ক্রিম
+🍩	doughnut	ডোনাট
+🍪	cookie	কুকি	biscuit	biscuits	cookies	বিস্কুট
+🎂	birthday cake	জন্মদিনের কেক
+🍰	shortcake	শর্ট কেক	cake	কেক	pastry	পেস্ট্রি
+🧁	cupcake	কাপ কেক
+🥧	pie	পাই
+🍫	chocolate bar	চকলেট বার	chocolate	চকলেট	চকোলেট
+🍬	ক্যান্ডি	sugar	চিনি	গুড়	গুড়	jaggery	candy	chini	gurr
+🍭	lollipop	ললিপপ
+🍮	custard	কাস্টার্ড
+🍯	honey pot	মধুর পাত্র	honey	মধু
+🍼	baby bottle	শিশুদের বোতল
+🥛	glass of milk	দুধের গ্লাস	milk	দুধ	গুঁড়া দুধ	গুঁড়া দুধ	yogurt	curd	দই	dudh	doodh	doi
+☕	hot beverage	গরম পানীয়	coffee	কফি	cup	কাপ
+🫖	teapot	টিপট
+🍵	teacup without handle	হ্যান্ডেল ছাড়াই চায়ের কাপ	tea	চা	চা পাতা	cha	chaa
+🍶	sake	সেইক
+🍾	bottle with popping cork	পপিং কর্কের সাথে বোতল
+🍷	wine glass	মদের গ্লাস
+🍸	cocktail glass	ককটেলের গ্লাস
+🍹	tropical drink	ট্রপিক্যাল ড্রিঙ্ক
+🍺	beer mug	বিয়ারের মগ
+🍻	clinking beer mugs	উত্তম ধরণের বিয়ারের মগ
+🥂	clinking glasses	চিসার্সের জন্য গ্লাসে ঠোকা
+🥃	tumbler glass	চওড়া গ্লাস
+🫗	pouring liquid	তরল পদার্থ ঢালা হচ্ছে
+🥤	cup with straw	স্ট্র দেওয়া কাপ	soda	cola	কোলা	কোক	কোমল পানীয়
+🧋	bubble tea	বাবল টি
+🧃	beverage box	পানীয়	juice	জুস	ফলের রস
+🧉	mate	মেট
+🧊	আইস কিউব	ice	বরফ
+🥢	chopsticks	চপস্টিক
+🍽️	fork and knife with plate	প্লেটের সঙ্গে কাঁটাচামচ ও ছুরি	plate	প্লেট	থালা
+🍴	fork and knife	কাঁটাচামচ ও ছুরি
+🥄	spoon	চামচ
+🔪	kitchen knife	রান্না ঘরের ছুরি
+🫙	jar	জার
+🏺	amphora	অ্যাম্ফোরা
+🚂	locomotive	লোকোমোটিভ
+🚃	railway car	রেলওয়ের গাড়ি
+🚄	high-speed train	উচ্চ-গতির ট্রেন
+🚅	bullet train	বুলেট নাম যুক্ত উচ্চ-গতির ট্রেন
+🚆	train	ট্রেন
+🚇	metro	মেট্রো
+🚈	light rail	রেলের লাইট
+🚉	station	স্টেশন
+🚊	tram	ট্রাম
+🚝	monorail	মোনোরেল
+🚞	mountain railway	পর্বতের রেলওয়ে
+🚋	tram car	ট্রাম গাড়ি
+🚌	bus	বাস
+🚍	oncoming bus	অগ্রসরমান বাস
+🚎	trolleybus	ট্রলি বাস
+🚐	minibus	মিনিবাস
+🚑	ambulance	অ্যাম্বুলেন্স
+🚒	fire engine	আগুনের ইঞ্জিন
+🚓	police car	পুলিশের গাড়ি
+🚔	oncoming police car	অগ্রসরমান পুলিশের গাড়ি
+🚕	taxi	ট্যাক্সি
+🚖	oncoming taxi	অগ্রসরমান ট্যাক্সি
+🚗	automobile	অটোমোবাইল
+🚘	oncoming automobile	অগ্রসরমান অটোমোবাইল
+🚙	sport utility vehicle	বিনোদনমূলক যানবাহন
+🛻	pickup truck	পিকআপ ট্রাক
+🚚	delivery truck	সরবরাহের ট্র্যাক
+🚛	articulated lorry	আর্টিকুলেট লরি
+🚜	tractor	ট্র্যাক্টর
+🏎️	racing car	রেসিং কার
+🏍️	motorcycle	মটরসাইকেল
+🛵	motor scooter	মোটর স্কুটার
+🦽	manual wheelchair	ম্যানুয়াল হুইলচেয়ার
+🦼	motorized wheelchair	মোটরচালিত হুইলচেয়ার
+🛺	auto rickshaw	অটো রিক্সা
+🚲	bicycle	বাইসাইকেল
+🛴	kick scooter	কিক স্কুটার
+🛹	skateboard	স্কেটবোর্ড
+🛼	roller skate	রোলার স্কেট
+🚏	bus stop	বাস্টের স্টপ
+🛣️	motorway	মোটর ওয়ে
+🛤️	railway track	রেলওয়ে ট্র্যাক
+🛢️	oil drum	তেলের ড্রাম	oil	তেল	soybean oil	সরিষার তেল	সয়াবিন তেল	tel	shorishar tel
+⛽	fuel pump	জ্বালানী পাম্প
+🛞	wheel	চাকা
+🚨	police car light	পুলিশের গাড়ির আলো
+🚥	horizontal traffic light	অনুভূমিক ট্রাফিক লাইট
+🚦	vertical traffic light	উল্লম্ব ট্রাফিক লাইট
+🛑	stop sign	থামার চিহ্ন
+🚧	construction	নির্মাণ
+⚓	anchor	নোঙর
+🛟	ring buoy	রিং বয়
+⛵	sailboat	পাল তোলা নৌকা
+🛶	canoe	ডোঙ্গা
+🚤	speedboat	স্পীডবোট
+🛳️	passenger ship	যাত্রীবাহী জাহাজ
+⛴️	ferry	খেয়া
+🛥️	motor boat	মোটরবোট
+🚢	ship	জাহাজ
+✈️	airplane	বিমান
+🛩️	small airplane	ছোট বিমান
+🛫	airplane departure	বিমান ছাড়া
+🛬	airplane arrival	বিমান আসা
+🪂	parachute	প্যারাশুট
+💺	seat	বসার জায়গা
+🚁	helicopter	হেলিকপ্টার
+🚟	suspension railway	রেলওয়ে স্থগিতাদেশ
+🚠	mountain cableway	মাউন্টেন কেবলওয়ে
+🚡	aerial tramway	রোপওয়ে
+🛰️	satellite	উপগ্রহ
+🚀	rocket	রকেট
+🛸	flying saucer	উড়ন্ত চাকতি
+🛎️	bellhop bell	বেলহপ বেল
+🧳	luggage	লাগেজ
+⌛	hourglass done	বালিঘড়ি
+⏳	hourglass not done	প্রবাহিত বালি দিয়ে বালিঘড়ি
+⌚	watch	ঘড়ি
+⏰	alarm clock	অ্যালার্ম ঘড়ি
+⏱️	stopwatch	স্টপওয়াচ
+⏲️	timer clock	টাইমার ঘড়ি
+🕰️	mantelpiece clock	ম্যান্টেলপিস ঘড়ি
+🕧	twelve-thirty	সাড়ে বারোটা
+🕜	one-thirty	দেড়টা
+🕝	two-thirty	আড়াইটা
+🕞	three-thirty	সাড়ে তিনটে
+🕟	four-thirty	সাড়ে চারটে
+🕠	five-thirty	সাড়ে পাঁচটা
+🕡	six-thirty	সাড়ে ছটা
+🕢	seven-thirty	সাড়ে সাতটা
+🕣	eight-thirty	সাড়ে আটটা
+🕤	nine-thirty	সাড়ে নটা
+🕥	ten-thirty	সাড়ে দশটা
+🕦	eleven-thirty	সাড়ে এগারোটা
+🎃	jack-o-lantern	জ্যাকো লণ্ঠন	pumpkin	কুমড়া	কুমড়া
+🎄	Christmas tree	ক্রিসমাস ট্রী
+🎆	fireworks	আতস বাজি
+🎇	sparkler	ফুলঝুড়ি
+🧨	firecracker	বাজি
+✨	sparkles	দ্যুতি
+🎈	balloon	বেলুন
+🎉	party popper	পার্টি পপার
+🎊	confetti ball	কনফেট্টি বল
+🎋	tanabata tree	তানাবাতা ট্রী
+🎍	pine decoration	পাইনের সজ্জা
+🎎	Japanese dolls	জাপানি পুতুল
+🎏	carp streamer	কার্প স্ট্রিমার
+🎐	wind chime	উইন্ড চাইম
+🎑	moon viewing ceremony	চাঁদ দেখার উৎসব
+🧧	red envelope	লাল খাম
+🎀	ribbon	রিবন
+🎁	wrapped gift	মোড়কে থাকা উপহার
+🎗️	reminder ribbon	অনুস্মারক রিবন
+🎟️	admission tickets	প্রবেশের টিকিট
+🎫	ticket	টিকিট
+⚽	soccer ball	football	ফুটবল
+⚾	baseball	বেসবল
+🥎	softball	সফ্টবল
+🏀	basketball	বাস্কেটবল
+🏐	volleyball	ভলিবল
+🏈	american football	আমেরিকান ফুটবল
+🏉	rugby football	রাগবি ফুটবল
+🎾	tennis	টেনিস
+🥏	flying disc	ফ্লাইং ডিস্ক
+🎳	bowling	বোলিং
+🏏	cricket game	ক্রিকেট	cricket bat	ক্রিকেট ব্যাট
+🏑	field hockey	মাঠে হকি
+🏒	ice hockey	আইস হকি স্টিক এবং পুক
+🥍	lacrosse	ল্যাক্রোসি
+🏓	ping pong	পিং পঙ্গ
+🏸	badminton	ব্যাডমিন্টন
+🥊	boxing glove	বক্সিং গ্লাভস
+🥋	martial arts uniform	মার্শাল আর্টের উইনিফর্ম
+🥅	goal net	গোল নেট
+⛳	flag in hole	গর্তের মধ্যে পতাকা
+⛸️	ice skate	বরফে স্কেট করা
+🎣	fishing pole	মাছ ধরার বর্শি
+🤿	diving mask	ডুবুরির মুখোশ
+🎽	running shirt	দৌড়ানোর জামা
+🎿	skis	স্কি
+🛷	sled	স্লেজ গাড়ি
+🥌	curling stone	কার্লিং স্টোন
+🎯	bullseye	সরাসরি হিট করা
+🪀	yo-yo	য়ো-য়ো
+🪁	kite	ঘুড়ি
+🔫	water pistol	পিস্তল
+🎱	pool 8 ball	8 বলের পুল
+🔮	crystal ball	ক্রিস্টাল বল
+🪄	magic wand	জাদুর ছড়ি
+🎮	video game	ভিডিও গেম
+🕹️	joystick	জয়স্টিক
+🎰	slot machine	স্লট মেশিন
+🎲	game die	খেলার ছক্কা
+🧩	puzzle piece	পাজেলের টুকরো
+🧸	teddy bear	টেডি বিয়ার	toy	toys	খেলনা
+🪅	piñata	পিয়াঁতা
+🪩	mirror ball	মিরর বল
+🪆	nesting dolls	নেস্টিং ডল
+♠️	spade suit	স্পেড স্যুট
+♥️	heart suit	হার্ট স্যুট
+♦️	diamond suit	ডায়মন্ড স্যুট
+♣️	club suit	ক্লাব স্যুট
+♟️	chess pawn	দাবা গুটি
+🃏	joker	জোকার
+🀄	mahjong red dragon	মাহজঙ্গ লাল ড্রাগন
+🎴	flower playing cards	ফুল বাজানোর কার্ড
+🎭	performing arts	কলা সম্পাদন
+🖼️	framed picture	ফ্রেমের সাথে ছবি
+🎨	artist palette	শিল্পী প্যালেট
+🧵	thread	সুতা
+🪡	sewing needle	সূচ
+🧶	yarn	সুতো
+🪢	knot	গাঁট
+👓	glasses	চশমা
+🕶️	sunglasses	সানগ্লাস
+🥽	goggles	গগলস
+🥼	lab coat	ল্যাব কোট
+🦺	safety vest	সেফ্টি জ্যাকেট
+👔	necktie	গলার টাই
+👕	t-shirt	টি-শার্ট	shirt	t shirt	টি শার্ট	শার্ট	জামা	পাঞ্জাবি	panjabi	kurta
+👖	জিনস	jeans	trousers	pants	প্যান্ট	জিন্স
+🧣	scarf	স্কার্ফ
+🧤	gloves	দস্তানা
+🧥	coat	কোট
+🧦	socks	মোজা
+👗	dress	ড্রেস	ফ্রক
+👘	kimono	কিমোনো
+🥻	saree	sari	শাড়ি	শাড়ি
+🩱	one-piece swimsuit	সুইমিং কস্টিউম
+🩲	briefs	জাঙ্গিয়া
+🩳	shorts	শর্টস
+👙	bikini	বিকিনি
+👚	woman’s clothes	মহিলাদের পোশাক
+🪭	folding hand fan	ভাঁজ করা হাত পাখা
+👛	purse	পার্স
+👜	handbag	হাতের ব্যাগ	bag	bags	ব্যাগ
+👝	clutch bag
+🛍️	shopping bags	কেনাকাটার ব্যাগ
+🎒	backpack	স্কুলের পিঠে নেওয়ার ব্যাগ
+🩴	thong sandal	চটি	sandal	sandals	স্যান্ডেল
+👞	man’s shoe	পুরুষের জুতো
+👟	running shoe	দৌড়ানোর জুতো	shoes	shoe	জুতা	জুতো	স্নিকার
+🥾	hiking boot	পর্বতারহণের জুতো
+🥿	flat shoe	ফ্ল্যাট জুতো
+👠	high-heeled shoe	উচু হিলের জুতো
+👡	woman’s sandal	মহিলাদের চটি
+🩰	ballet shoes	ব্যালের জুতো
+👢	woman’s boot	মহিলাদের বুট
+🪮	hair pick	চুল ছাড়ানো
+👑	crown	মুকুট
+👒	woman’s hat	মহিলাদের টুপি
+🎩	top hat	উঁচু টুপি
+🎓	graduation cap	গ্রাজুয়েশনের টুপি
+🧢	billed cap	বিল্ড টুপি
+🪖	military helmet	মিলিটারি হেলমেট
+⛑️	rescue worker’s helmet	উদ্ধারকারী কর্মীর হেলমেট
+📿	prayer beads	জপের মালা
+💄	lipstick	লিপস্টিক	lip balm
+💍	ring	আংটি
+💎	gem stone	রত্ন পাথর
+🔇	muted speaker	স্পিকার নিরব
+🔈	speaker low volume	কম আওয়াজে স্পিকার
+🔉	speaker medium volume	স্পিকার মাঝারি আওয়াজ
+🔊	speaker high volume	স্পিকার জোরে	speaker	স্পিকার
+📢	loudspeaker	লাউড স্পিকার
+📣	megaphone	মেগাফোন
+📯	postal horn	পোস্টাল হর্ণ
+🔔	bell
+🔕	bell with slash	স্ল্যাশের সাথে বেল
+🎼	musical score	সঙ্গীতের স্কোর
+🎵	musical note	গানের স্বরলিপি
+🎶	musical notes	সঙ্গীতের নোট
+🎙️	studio microphone	স্টুডিও মাইক্রোফোন
+🎚️	level slider	লেবেল স্লাইডার
+🎛️	control knobs	নিয়ন্ত্রণ বোতাম
+🎤	microphone	মাইক্রোফোন
+🎧	headphone	headphones	earphones	হেডফোন	ইয়ারফোন
+📻	radio	রেডিও
+🎷	saxophone	স্যাক্সোফোন
+🪗	accordion	একর্ডিয়ন
+🎸	guitar	গিটার
+🎹	musical keyboard	মিউজিক্যাল কীবোর্ড
+🎺	trumpet	ভেঁপু
+🎻	violin	বেহালা
+🪕	banjo	ব্যাঞ্জো
+🥁	drum	ড্রাম
+🪘	long drum	লং ড্রাম
+🪇	maracas	মারাকাস
+🪈	flute	বাঁশি
+🪉	harp	হার্প (বীণা)
+📱	mobile phone	মোবাইল ফোন	phone	smartphone	mobile	মোবাইল	ফোন	স্মার্টফোন	মুঠোফোন
+📲	mobile phone with arrow	তীর সহ মোবাইল ফোন
+☎️	telephone	টেলিফোন
+📞	telephone receiver	টেলিফোন রিসিভার
+📟	pager	পেজার
+📠	fax machine	ফ্যাক্স মেশিন
+🔋	battery	ব্যাটারি
+🪫	low battery	ব্যাটারি কম
+🔌	electric plug	ইলেকট্রিক প্ল্যাগ	charger	adapter	চার্জার	অ্যাডাপ্টার
+💻	ল্যাপটপ কম্পিউটার	laptop	ল্যাপটপ
+🖥️	desktop computer	ডেস্কটপ কম্পিউটার	computer	monitor	কম্পিউটার	মনিটর
+🖨️	printer	প্রিন্টার
+⌨️	keyboard	কিবোর্ড
+🖱️	computer mouse	কম্পিউটারের মাউস	mouse	মাউস
+🖲️	trackball	ট্র্যাকবল
+💽	computer disk	কম্পিউটার ডিস্ক
+💾	floppy disk	ফ্লপি ডিস্ক
+💿	optical disk	অপ্টিক্যাল ডিস্ক
+📀	dvd	ডিভিডি
+🧮	abacus	অ্যাবাকাস
+🎥	movie camera	মুভি ক্যামেরা
+🎞️	film frames	ফিল্মের ফ্রেম
+📽️	film projector	ফিল্ম প্রজেক্টর
+🎬	clapper board	ক্ল্যাপার বোর্ড
+📺	television	টেলিভিশন
+📷	camera	ক্যামেরা
+📸	camera with flash	ফ্ল্যাশযুক্ত ক্যামেরা
+📹	video camera	ভিডিও ক্যামেরা
+📼	videocassette	ভিডিও ক্যাসেট
+🔍	magnifying glass tilted left	বাঁদিকে হেলানো আতস কাঁচ
+🔎	magnifying glass tilted right	ডানদিকে হেলানো আতস কাঁচ
+🕯️	candle	মোমবাতি
+💡	light bulb	আলোর বাল্ব	bulb	বাল্ব	লাইট
+🔦	flashlight	ফ্ল্যাশ লাইট
+🏮	red paper lantern	লাল কাগজের লণ্ঠন
+🪔	diya lamp	প্রদীপ
+📔	notebook with decorative cover	সজ্জিত মলাটযুক্ত নোটবই
+📕	closed book	বন্ধ বই
+📖	open book	খোলা বই
+📗	green book	সবুজ বই
+📘	blue book	নীল বই
+📙	orange book	কমলা বই
+📚	book	books	বই
+📓	notebook	খাতা	নোটবুক	exercise book	অনুশীলন খাতা
+📒	ledger
+📃	page with curl	মোড়ানো পৃষ্ঠা
+📜	scroll	পাকানো
+📄	page facing up	পৃষ্ঠাটির মুখ উপরের দিকে
+📰	newspaper	সংবাদপত্র
+🗞️	rolled-up newspaper	রোল করা সংবাদপত্র
+📑	bookmark tabs	বুকমমার্ক ট্যাব
+🔖	bookmark	বুকমার্ক
+🏷️	label	লেবেল
+✉️	envelope	খাম
+📧	e-mail	ই-মেল
+📨	incoming envelope	আগত খাম
+📩	envelope with arrow	তীরের সাথে খাম
+📤	outbox tray	আউটবক্স ট্রে
+📥	inbox tray	ইনবক্স ট্রে
+📦	package	প্যাকেজ
+📫	closed mailbox with raised flag	উত্থিত পতাকার সাথে বন্ধ মেলবাক্স
+📪	closed mailbox with lowered flag	নত করা পতাকার সাথে বন্ধ মেলবাক্স
+📬	open mailbox with raised flag	উত্থিত পতাকার সাথে খোলা মেলবাক্স
+📭	open mailbox with lowered flag	নত পতাকার সাথে খোলা মেলবাক্স
+📮	postbox	পোস্টবক্স
+🗳️	ballot box with ballot	ব্যালটের সাথে ব্যালট বক্স
+✏️	pencil	পেন্সিল	পেনসিল
+✒️	black nib	কালো নিব
+🖋️	fountain pen	ফাউন্টেন পেন
+🖊️	পেন	pen	কলম
+🖌️	paintbrush	পেইন্ট ব্রাশ
+🖍️	crayon	ক্রেয়ন
+📝	memo	মেমো
+💼	briefcase	ব্রিফকেস
+📁	file folder	ফাইল ফোল্ডার
+📂	open file folder	ফাইল ফোল্ডার খোলা
+🗂️	card index dividers	কার্ডের সূচীর বিভাজক
+📅	calendar	ক্যালেন্ডার
+📆	tear-off calendar	টিয়ার-অফ ক্যালেন্ডার
+🗒️	spiral notepad	স্পাইরাল নোটপ্যাড
+🗓️	spiral calendar	স্পাইরাল ক্যালেন্ডার
+📇	card index	কার্ডের সূচী
+📈	chart increasing	ক্রমবর্ধমান চার্ট
+📉	chart decreasing	ক্রমহ্রাসমান চার্ট
+📊	bar chart	বার চার্ট
+📋	clipboard	ক্লিপবোর্ড
+📌	pushpin	পুশপিন
+📍	round pushpin	গোলাকার পুশপিন
+📎	paperclip	পেপারক্লিপ
+🖇️	linked paperclips	সংযুক্ত পেপার ক্লিপ
+📏	straight ruler	সোজা রুলার
+📐	triangular ruler	ত্রিভুজাকৃতি রুলার
+✂️	scissors	কাঁচি
+🗃️	card file box	কার্ডের ফাইল বক্স
+🗄️	file cabinet	ফাইলের ক্যাবিনেট
+🗑️	wastebasket	নোংরা ফেলার ঝুড়ি
+🔒	locked	তালা বন্ধ
+🔓	unlocked	খোলা তালা
+🔏	locked with pen	পেনের সাথে তালা
+🔐	locked with key	চাবি দিয়ে তালা বন্ধ করা
+🔑	key	চাবি
+🗝️	old key	পুরোনো চাবি
+🔨	hammer	হাতুড়ি	হাতুড়ি
+🪓	axe	কুঠার
+⛏️	pick	কুড়াল
+⚒️	hammer and pick	হাতুড়ি এবং কুড়াল
+🛠️	hammer and wrench	হাতুড়ি এবং রেঞ্চ
+🗡️	dagger	ছুরি
+⚔️	crossed swords	আড়াআড়ি রাখা তলোয়ার
+💣	bomb	বোমা
+🪃	boomerang	বুমের‌্যাঙ
+🏹	bow and arrow	তীর ধনুক
+🛡️	shield	ঢাল
+🪚	carpentry saw	ছুতারের কাজের করাত
+🔧	wrench	spanner	রেঞ্চ
+🪛	screwdriver	স্ক্রুড্রাইভার
+🔩	nut and bolt	নাট এবং বোল্ট
+⚙️	gear	গিয়ার
+🗜️	clamp	ক্ল্যাম্প
+⚖️	balance scale	ভারসাম্য স্কেল
+🦯	white cane	লাঠি
+🔗	link	লিঙ্ক
+⛓️‍💥	broken chain	ভাঙা শিকল
+⛓️	chains	চেন
+🪝	hook	বঁড়শি
+🧰	toolbox	টুলবক্স
+🧲	magnet	চুম্বক
+🪜	ladder	মই
+🪏	shovel	বেলচা
+⚗️	alembic	অ্যালেমবিক
+🧪	test tube	টেস্ট টিউব
+🧫	petri dish	পেট্রি ডিশ
+🧬	dna	ডিএনএ
+🔬	microscope	মাইক্রোস্কোপ
+🔭	telescope	টেলিস্কোপ
+📡	satellite antenna	স্যাটেলাইট অ্যান্টেনা
+💉	syringe	সিরিঞ্জ
+🩸	drop of blood	এক ফোঁটা রক্ত
+💊	pill	বড়ি	medicine	tablet medicine	ওষুধ	ঔষধ	ট্যাবলেট ওষুধ
+🩹	adhesive bandage	আঠালো ব্যান্ডেজ	bandage	ব্যান্ডেজ
+🩼	crutch	ক্রাচ
+🩺	stethoscope	স্টেথোস্কোপ
+🩻	x-ray	এক্স-রে
+🚪	door	দরজা
+🛗	elevator	এলিভেটর
+🪞	mirror	আয়না
+🪟	window	জানালা
+🛏️	bed	বিছানা
+🛋️	couch and lamp	পালঙ্ক ও বাতি
+🪑	chair	চেয়ার
+🚽	toilet	শৌচাগার
+🪠	plunger	প্লানজার
+🚿	shower	শাওয়ার
+🛁	bathtub	বাথটব
+🪤	mouse trap	ইঁদুর ধরার কল
+🪒	razor	ক্ষুর	রেজর
+🧴	lotion bottle	লোশন বোতল	shampoo	lotion	শ্যাম্পু	লোশন	conditioner	কন্ডিশনার	শ্যাম্পূ	বডি লোশন	body wash	face wash	ফেসওয়াশ	সানস্ক্রিন	sunscreen
+🧷	safety pin	সেফটি পিন
+🧹	broom	ঝাড়ু	ঝাড়ু
+🧺	basket	টুকরি
+🧻	roll of paper	কাগজের রোল	tissue	টিস্যু
+🪣	bucket	বালতি
+🧼	soap	সাবান	detergent	ডিটারজেন্ট	shaban	saban
+🫧	bubbles	বুদবুদ
+🪥	ব্রাশ	toothbrush	toothpaste	টুথব্রাশ	টুথপেস্ট
+🧽	sponge	স্পঞ্জ	স্ক্রাবার
+🧯	fire extinguisher	অগ্নি নির্বাপক
+🛒	shopping cart	শপিং কার্ট
+🚬	cigarette	সিগারেট
+⚰️	coffin	কফিন
+🪦	headstone	কবরের শীর্ষদেশের পাথর
+⚱️	funeral urn	অন্তেষ্ট্যি ক্রিয়াকর্মের পাত্র
+🧿	nazar amulet	নজর আমুলেট
+🪬	hamsa	হামসা
+🗿	moai	মোআই
+🪧	placard	প্ল্যাকার্ড
+🪪	identification card	সনাক্তকরণ কার্ড
+💧	water	পানি	জল
+👶	diaper	nappy	ডায়াপার	ডায়াপার
