@@ -20,12 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingBasket
-import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,7 +62,8 @@ fun JhotpotTopAppBar(
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onRequestNewBill: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenLedger: (() -> Unit)? = null
 ) {
     val colors = JhotpotTheme.colors
 
@@ -73,40 +74,36 @@ fun JhotpotTopAppBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (isNarrowWidth) 6.dp else JhotpotDimens.SpaceSm),
-            modifier = Modifier.weight(1f)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (isNarrowWidth) 28.dp else 32.dp)
-                    .clip(JhotpotShapes.Input)
-                    .background(colors.iconBadgeBg),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Storefront,
-                    contentDescription = null,
-                    tint = colors.highlightText,
-                    modifier = Modifier.size(if (isNarrowWidth) JhotpotDimens.IconSmall else JhotpotDimens.IconMedium)
-                )
-            }
-            Text(
-                text = stringResource(R.string.app_name),
-                color = colors.primaryText,
-                fontWeight = FontWeight.Bold,
-                fontSize = if (isNarrowWidth) 15.sp else 18.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("app_header_title")
-            )
-        }
+        Text(
+            text = stringResource(R.string.app_name),
+            color = colors.primaryText,
+            fontWeight = FontWeight.Bold,
+            fontSize = if (isNarrowWidth) 15.sp else 18.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).testTag("app_header_title")
+        )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (isNarrowWidth) 0.dp else 2.dp)
         ) {
+            if (onOpenLedger != null) {
+                IconButton(
+                    onClick = onOpenLedger,
+                    modifier = Modifier
+                        .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
+                        .testTag("ledger_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                        contentDescription = stringResource(R.string.credit_ledger),
+                        tint = colors.secondaryText,
+                        modifier = Modifier.size(JhotpotDimens.IconMedium)
+                    )
+                }
+            }
+
             IconButton(
                 onClick = onOpenHistory,
                 modifier = Modifier
@@ -193,7 +190,7 @@ fun BillingDisplayCard(
     val outerPadH = if (ultraCompact || isNarrowWidth) 10.dp else JhotpotDimens.SpaceMd + 2.dp
     val outerPadV = if (ultraCompact) JhotpotDimens.SpaceSm else if (compact) 10.dp else JhotpotDimens.SpaceMd
     val showDue = paidInput.isNotEmpty() && !paymentEvaluation.isSufficient && totalBill > BigDecimal.ZERO
-    val paidDisplay = "৳${paidInput.ifEmpty { "0" }}"
+    val paidDisplay = "${LocalBillCurrency.current.symbol}${paidInput.ifEmpty { "0" }}"
 
     val cardBrush = Brush.linearGradient(
         colors = listOf(colors.cardSurface, colors.secondarySurface)
@@ -249,7 +246,7 @@ fun BillingDisplayCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = HisabCalculator.formatCurrency(totalBill),
+                            text = HisabCalculator.formatCurrency(totalBill, LocalBillCurrency.current),
                             color = colors.primaryText,
                             fontWeight = FontWeight.Bold,
                             fontSize = if (isNarrowWidth) 20.sp else (totalBillFontSize.value * 0.85f).coerceAtLeast(22f).sp,
@@ -350,7 +347,8 @@ fun BillingDisplayCard(
                         ) {
                             Text(
                                 text = HisabCalculator.formatCurrency(
-                                    if (showDue) paymentEvaluation.remainingDue else paymentEvaluation.changeAmount
+                                    if (showDue) paymentEvaluation.remainingDue else paymentEvaluation.changeAmount,
+                                    LocalBillCurrency.current
                                 ),
                                 color = if (showDue) colors.onErrorColor else colors.onSuccessColor,
                                 fontSize = if (isNarrowWidth) 11.sp else 12.sp,
@@ -390,7 +388,7 @@ fun BillingDisplayCard(
                                 modifier = Modifier.padding(horizontal = JhotpotDimens.SpaceSm, vertical = JhotpotDimens.SpaceXs)
                             ) {
                                 Text(
-                                    text = "৳$note",
+                                    text = "${LocalBillCurrency.current.symbol}$note",
                                     color = colors.primaryText,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,

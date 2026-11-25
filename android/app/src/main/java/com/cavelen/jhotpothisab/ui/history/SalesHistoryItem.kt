@@ -26,6 +26,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +47,19 @@ import com.cavelen.jhotpothisab.domain.calculator.HisabCalculator
 import com.cavelen.jhotpothisab.domain.history.DateRangeUtils
 import com.cavelen.jhotpothisab.domain.model.CompletedBill
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
+import com.cavelen.jhotpothisab.domain.share.BillSummaryText
+import com.cavelen.jhotpothisab.ui.components.LocalShopProfile
+import com.cavelen.jhotpothisab.ui.components.ProductBadge
+import com.cavelen.jhotpothisab.ui.pdf.billFileName
+import com.cavelen.jhotpothisab.ui.pdf.writeBillPdf
+import com.cavelen.jhotpothisab.ui.share.BillDocumentActions
+import com.cavelen.jhotpothisab.ui.share.summaryLabels
 import com.cavelen.jhotpothisab.ui.components.labelRes
 import com.cavelen.jhotpothisab.ui.theme.JhotpotDimens
 import com.cavelen.jhotpothisab.ui.theme.JhotpotShapes
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -74,9 +86,9 @@ fun SalesHistoryItem(
         if (isBangla) DateRangeUtils.toBanglaDigits(raw) else raw
     }
 
-    val totalText = remember(bill.totalAmount, locale) {
+    val totalText = remember(bill.totalAmount, bill.currency, locale) {
         DateRangeUtils.formatCurrencyForLocale(
-            HisabCalculator.formatCurrency(bill.totalAmount),
+            HisabCalculator.formatCurrency(bill.totalAmount, bill.currency),
             locale
         )
     }
@@ -90,10 +102,13 @@ fun SalesHistoryItem(
         stringResource(R.string.items_count, bill.items.size)
     }
 
-    val statusLabel = if (bill.status == PaymentStatus.EXACT) {
-        stringResource(R.string.status_exact)
+    val statusLabel = if (bill.status == PaymentStatus.ON_CREDIT) {
+        stringResource(
+            R.string.due_amount_small,
+            DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.dueAmount, bill.currency), locale)
+        )
     } else {
-        stringResource(R.string.status_paid)
+        stringResource(if (bill.status == PaymentStatus.EXACT) R.string.status_exact else R.string.status_paid)
     }
 
     Surface(
@@ -154,6 +169,9 @@ fun SalesHistoryItem(
                     )
                 }
 
+                bill.customerName?.let { name ->
+                    Text(name, color = palette.primaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -203,6 +221,7 @@ fun SalesHistoryItem(
 
 @Composable
 fun EmptySalesHistoryState(
+    creditOnly: Boolean,
     palette: SalesHistoryPalette,
     modifier: Modifier = Modifier
 ) {
@@ -229,12 +248,13 @@ fun EmptySalesHistoryState(
         }
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.history_empty),
+            text = stringResource(if (creditOnly) R.string.credit_empty else R.string.history_empty),
             color = palette.primaryText,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
+        if (creditOnly) return@Column
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.history_empty_sub),
@@ -251,6 +271,7 @@ fun BillDetailSheet(
     zoneId: ZoneId,
     locale: Locale,
     palette: SalesHistoryPalette,
+    onUpdatePayment: suspend (CompletedBill, Boolean, String) -> Boolean,
     onDelete: () -> Unit
 ) {
     val isBangla = locale.language.equals("bn", ignoreCase = true)
@@ -261,11 +282,11 @@ fun BillDetailSheet(
     val timeRaw = zonedDateTime.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
     val timeStr = if (isBangla) DateRangeUtils.toBanglaDigits(timeRaw) else timeRaw
     val billIdDisplay = DateRangeUtils.formatCount(bill.id, locale)
-    val statusLabel = if (bill.status == PaymentStatus.EXACT) {
-        stringResource(R.string.status_exact)
-    } else {
-        stringResource(R.string.status_paid)
-    }
+    val statusLabel = stringResource(when (bill.status) {
+        PaymentStatus.ON_CREDIT -> R.string.status_credit
+        PaymentStatus.EXACT -> R.string.status_exact
+        else -> R.string.status_paid
+    })
 
     Column(
         modifier = Modifier
@@ -309,13 +330,31 @@ fun BillDetailSheet(
 
         HorizontalDivider(color = palette.divider, thickness = JhotpotDimens.DividerThickness)
 
+        bill.customerName?.let { name ->
+            Text(stringResource(R.string.credit_customer, name), color = palette.primaryText)
+        }
+        var editing by rememberSaveable(bill.id) { mutableStateOf(false) }
+        OutlinedButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.edit_payment))
+        }
+        val shop = LocalShopProfile.current
+        val labels = summaryLabels()
+        BillDocumentActions(
+            pdfFilename = billFileName(bill, zoneId),
+            writePdf = { context, output -> writeBillPdf(context, bill, zoneId, shop, ZonedDateTime.now(zoneId), output) },
+            summary = { BillSummaryText.forBill(bill, shop.name, labels, locale, zoneId) }
+        )
+        if (editing) {
+            EditPaymentDialog(bill = bill, onSave = onUpdatePayment, onDismiss = { editing = false })
+        }
+
         bill.items.forEachIndexed { index, item ->
             val idxStr = DateRangeUtils.formatCount(index + 1, locale)
             val qtyStr = if (isBangla) DateRangeUtils.toBanglaDigits(item.quantityDisplay) else item.quantityDisplay
             val rateStr = if (isBangla) DateRangeUtils.toBanglaDigits(item.rateDisplay) else item.rateDisplay
             val unitLabel = stringResource(item.unit.labelRes())
             val itemTotal = DateRangeUtils.formatCurrencyForLocale(
-                HisabCalculator.formatCurrency(item.total),
+                HisabCalculator.formatCurrency(item.total, bill.currency),
                 locale
             )
             Surface(
@@ -330,15 +369,19 @@ fun BillDetailSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (item.productName.isNotBlank()) {
+                        ProductBadge(item.productName)
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isBangla) "আইটেম $idxStr" else "Item $idxStr",
+                            text = item.productName.ifBlank { if (isBangla) "আইটেম $idxStr" else "Item $idxStr" },
                             color = palette.secondaryText,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "$qtyStr $unitLabel × ৳$rateStr",
+                            text = "$qtyStr $unitLabel × ${bill.currency.symbol}$rateStr",
                             color = palette.primaryText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
@@ -359,21 +402,26 @@ fun BillDetailSheet(
 
         SummaryMoneyRow(
             label = stringResource(R.string.total_bill),
-            value = DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.totalAmount), locale),
+            value = DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.totalAmount, bill.currency), locale),
             labelColor = palette.primaryText,
             valueColor = palette.primaryText,
             bold = true
         )
         SummaryMoneyRow(
             label = stringResource(R.string.paid_label),
-            value = DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.paidAmount), locale),
+            value = DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.paidAmount, bill.currency), locale),
             labelColor = palette.secondaryText,
             valueColor = palette.primaryText,
             bold = false
         )
         SummaryMoneyRow(
-            label = stringResource(R.string.change_label),
-            value = DateRangeUtils.formatCurrencyForLocale(HisabCalculator.formatCurrency(bill.changeAmount), locale),
+            label = stringResource(if (bill.status == PaymentStatus.ON_CREDIT) R.string.remaining_due else R.string.change_label),
+            value = DateRangeUtils.formatCurrencyForLocale(
+                HisabCalculator.formatCurrency(
+                    if (bill.status == PaymentStatus.ON_CREDIT) bill.totalAmount - bill.paidAmount else bill.changeAmount,
+                    bill.currency
+                ), locale
+            ),
             labelColor = palette.secondaryText,
             valueColor = palette.highlightGreen,
             bold = false

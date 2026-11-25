@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.domain.history
 
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.CompletedBill
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -31,7 +32,8 @@ data class SalesReport(
     val totalSales: BigDecimal,
     val totalBills: Int,
     val totalItems: Int,
-    val bills: List<CompletedBill>
+    val bills: List<CompletedBill>,
+    val currency: BillCurrency = BillCurrency.BDT
 )
 
 object SalesReportCalculator {
@@ -40,10 +42,12 @@ object SalesReportCalculator {
     fun buildReport(
         bills: List<CompletedBill>,
         periodStart: Long,
-        periodEnd: Long
+        periodEnd: Long,
+        currency: BillCurrency = BillCurrency.BDT
     ): SalesReport {
         val sortedFiltered = bills
             .asSequence()
+            .filter { it.currency == currency }
             .filter { it.createdAtEpochMillis >= periodStart && it.createdAtEpochMillis < periodEnd }
             .sortedWith(
                 compareByDescending<CompletedBill> { it.createdAtEpochMillis }
@@ -63,6 +67,7 @@ object SalesReportCalculator {
             totalSales = totalSales,
             totalBills = totalBills,
             totalItems = totalItems,
+            currency = currency,
             bills = sortedFiltered
         )
     }

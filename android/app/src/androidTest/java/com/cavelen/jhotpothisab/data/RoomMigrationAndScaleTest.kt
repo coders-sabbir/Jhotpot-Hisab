@@ -13,6 +13,10 @@ import com.cavelen.jhotpothisab.data.local.BillEntity
 import com.cavelen.jhotpothisab.data.local.BillItemEntity
 import com.cavelen.jhotpothisab.data.local.JhotpotHisabDatabase
 import com.cavelen.jhotpothisab.data.repository.BillRepository
+import com.cavelen.jhotpothisab.data.repository.DraftBillSnapshot
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
+import com.cavelen.jhotpothisab.domain.model.BillItem
+import com.cavelen.jhotpothisab.domain.model.CalculatorMode
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
 import com.cavelen.jhotpothisab.domain.model.UnitType
 import kotlinx.coroutines.flow.first
@@ -45,7 +49,7 @@ class RoomMigrationAndScaleTest {
     }
 
     @Test
-    fun migrateVersion1To2_preservesExistingBillsItemsDraftAndAddsTimestampIndex() = runBlocking {
+    fun migrateVersion1To5_preservesExistingBillsItemsDraftAndAddsTimestampIndex() = runBlocking {
         // Create authentic Room v1 SQLite schema directly in an isolated test DB file.
         val v1Config = SupportSQLiteOpenHelper.Configuration.builder(context)
             .name(tempDbName)
@@ -139,9 +143,9 @@ class RoomMigrationAndScaleTest {
         v1Db.close()
         v1Helper.close()
 
-        // Re-open with Room v2 + MIGRATION_1_2 and verify schema integrity + preserved data.
+        // Re-open with Room v5 and verify schema integrity + preserved data.
         val migratedDb = Room.databaseBuilder(context, JhotpotHisabDatabase::class.java, tempDbName)
-            .addMigrations(JhotpotHisabDatabase.MIGRATION_1_2)
+            .addMigrations(JhotpotHisabDatabase.MIGRATION_1_2, JhotpotHisabDatabase.MIGRATION_2_3, JhotpotHisabDatabase.MIGRATION_3_4, JhotpotHisabDatabase.MIGRATION_4_5)
             .build()
 
         try {
@@ -149,8 +153,11 @@ class RoomMigrationAndScaleTest {
             val allBills = dao.observeAllBills().first()
             assertEquals(1, allBills.size)
             assertEquals(7L, allBills.first().bill.id)
+            assertEquals("BDT", allBills.first().bill.currency.name)
+            assertNull(allBills.first().bill.customerName)
             assertEquals(BigDecimal("275.50"), allBills.first().bill.totalAmount)
             assertEquals(1, allBills.first().items.size)
+            assertEquals("", allBills.first().items.first().productName)
             assertEquals(UnitType.G, allBills.first().items.first().unit)
 
             val draft = dao.getDraftBill()
@@ -174,6 +181,7 @@ class RoomMigrationAndScaleTest {
             val newId = dao.insertCompleteBillAndClearDraft(
                 BillEntity(
                     createdAtEpochMillis = 1763800010000L,
+                    currency = BillCurrency.USD,
                     totalAmount = BigDecimal("120.00"),
                     paidAmount = BigDecimal("120.00"),
                     changeAmount = BigDecimal.ZERO,
@@ -195,8 +203,52 @@ class RoomMigrationAndScaleTest {
             assertTrue(newId > 7L)
             assertNull(dao.getDraftBill())
             assertEquals(2, dao.observeAllBills().first().size)
+            val repository = BillRepository(dao)
+            val oldReport = repository.observeSalesReport(0L, Long.MAX_VALUE, BillCurrency.BDT).first()
+            val usdReport = repository.observeSalesReport(0L, Long.MAX_VALUE, BillCurrency.USD).first()
+            assertEquals(listOf(7L), oldReport.bills.map { it.id })
+            assertEquals(BigDecimal("275.50"), oldReport.totalSales)
+            assertEquals(listOf(newId), usdReport.bills.map { it.id })
+            assertEquals(BillCurrency.USD, usdReport.bills.single().currency)
+            assertEquals(BigDecimal("120.00"), usdReport.totalSales)
+
+            val original = usdReport.bills.single()
+            assertTrue(repository.updatePayment(original, false, "  রিমা  "))
+            val unpaid = repository.observeCompletedBills().first().single { it.id == newId }
+            assertEquals("রিমা", unpaid.customerName)
+            assertEquals(PaymentStatus.ON_CREDIT, unpaid.status)
+            assertEquals(0, unpaid.paidAmount.signum())
+            assertTrue(!repository.updatePayment(original, false, "stale"))
+            assertTrue(repository.updatePayment(unpaid, true, ""))
+            val paid = repository.observeCompletedBills().first().single { it.id == newId }
+            assertEquals(PaymentStatus.EXACT, paid.status)
+            assertEquals(paid.totalAmount, paid.paidAmount)
+            assertEquals(0, paid.changeAmount.signum())
+            assertEquals("রিমা", paid.customerName)
+            assertEquals(original.items, paid.items)
         } finally {
             migratedDb.close()
+        }
+    }
+
+    @Test
+    fun reopeningLargeDraftPreservesEveryNamedItem() = runBlocking {
+        val items = (1..501).map { index ->
+            BillItem("item-$index", BigDecimal.ONE, "1", UnitType.PCS,
+                BigDecimal.TEN, "10", BigDecimal.TEN, "ডিম $index")
+        }
+        val snapshot = DraftBillSnapshot(items, "", "", UnitType.PCS, "00", CalculatorMode.PAYMENT)
+        val writer = Room.databaseBuilder(context, JhotpotHisabDatabase::class.java, tempDbName).build()
+        try {
+            BillRepository(writer.billDao()).saveDraft(snapshot)
+        } finally {
+            writer.close()
+        }
+        val reader = Room.databaseBuilder(context, JhotpotHisabDatabase::class.java, tempDbName).build()
+        try {
+            assertEquals(snapshot, BillRepository(reader.billDao()).loadDraft())
+        } finally {
+            reader.close()
         }
     }
 

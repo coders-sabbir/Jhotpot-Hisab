@@ -20,8 +20,8 @@ object NotificationDisplayHelper {
         payload: ParsedNotificationPayload,
         language: AppLanguage,
         messageId: String? = null
-    ) {
-        if (!NotificationChannelManager.areAppNotificationsEnabled(context)) return
+    ): Boolean {
+        if (!NotificationChannelManager.areAppNotificationsEnabled(context)) return false
 
         NotificationChannelManager.ensureAppUpdatesChannel(context, language)
         val localizedContext = NotificationChannelManager.createLocalizedContext(context, language)
@@ -67,8 +67,9 @@ object NotificationDisplayHelper {
             builder.setLargeIcon(largeIcon)
         }
 
-        runCatching {
+        return runCatching {
             NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-        }
+            true
+        }.getOrDefault(false)
     }
 }

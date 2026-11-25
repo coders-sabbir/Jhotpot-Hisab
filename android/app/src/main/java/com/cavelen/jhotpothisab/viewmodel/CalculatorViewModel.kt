@@ -3,6 +3,7 @@ package com.cavelen.jhotpothisab.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.repository.BillStorage
 import com.cavelen.jhotpothisab.data.repository.DraftBillSnapshot
 import com.cavelen.jhotpothisab.data.repository.InMemoryBillStorage
@@ -13,6 +14,7 @@ import com.cavelen.jhotpothisab.domain.calculator.KeypadAction
 import com.cavelen.jhotpothisab.domain.model.ActiveInput
 import com.cavelen.jhotpothisab.domain.model.BillItem
 import com.cavelen.jhotpothisab.domain.model.CalculatorMode
+import com.cavelen.jhotpothisab.domain.model.CustomerNames
 import com.cavelen.jhotpothisab.domain.model.PaymentEvaluation
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
 import com.cavelen.jhotpothisab.domain.model.UnitType
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -34,14 +37,26 @@ data class CalculatorUiState(
     val activeInput: ActiveInput = ActiveInput.QUANTITY,
     val mode: CalculatorMode = CalculatorMode.ADD_ITEMS,
     val editingItemId: String? = null,
+    val editingProductName: String = "",
     val currentItemPreview: BigDecimal? = null,
     val totalBill: BigDecimal = BigDecimal.ZERO.setScale(2),
     val paymentEvaluation: PaymentEvaluation = HisabCalculator.evaluatePayment(BigDecimal.ZERO, ""),
     val validationError: ValidationError? = null,
     val databaseError: Boolean = false,
     val saleSavedEvent: Boolean = false,
-    val isSavingSale: Boolean = false
+    val awaitingCreditName: Boolean = false,
+    val isSavingSale: Boolean = false,
+    /** Set with [saleSavedEvent] when the sale was saved on credit: who owes, and how much from this bill. */
+    val savedCreditCustomer: String? = null,
+    val savedCreditDue: BigDecimal? = null
 ) {
+    /** The customer paid less than the bill (nothing, or part of it): the rest goes on credit. */
+    val isCreditPayment: Boolean
+        get() = paymentEvaluation.status == PaymentStatus.INSUFFICIENT
+
+    val canCompleteSale: Boolean
+        get() = items.isNotEmpty() && !isSavingSale && (paymentEvaluation.isSufficient || isCreditPayment)
+
     val allowDecimal: Boolean
         get() = when (activeInput) {
             ActiveInput.PAYMENT -> true
@@ -75,6 +90,7 @@ class CalculatorViewModel(
 
             val draft = storage.loadDraft()
             if (draft != null) {
+                val editedItem = draft.items.firstOrNull { it.id == draft.editingItemId }
                 val resolvedMode = savedMode ?: draft.mode
                 val resolvedActiveInput = savedActiveInput ?: if (resolvedMode == CalculatorMode.PAYMENT) {
                     ActiveInput.PAYMENT
@@ -87,6 +103,8 @@ class CalculatorViewModel(
                     recomputeDerived(
                         state.copy(
                             items = draft.items,
+                            editingItemId = editedItem?.id,
+                            editingProductName = draft.editingProductName ?: editedItem?.productName.orEmpty(),
                             quantityInput = resolvedQty,
                             rateInput = savedRate ?: draft.rateInput,
                             unit = resolvedUnit,
@@ -215,7 +233,7 @@ class CalculatorViewModel(
         persistDraft()
     }
 
-    fun onEnterPressed() {
+    fun onEnterPressed(currency: BillCurrency = BillCurrency.BDT) {
         val current = _uiState.value
         when (current.activeInput) {
             ActiveInput.QUANTITY -> {
@@ -238,7 +256,7 @@ class CalculatorViewModel(
                 addOrUpdateCurrentItem()
             }
             ActiveInput.PAYMENT -> {
-                completeSale()
+                completeSale(currency)
             }
         }
     }
@@ -259,6 +277,7 @@ class CalculatorViewModel(
                     state.items.map { existing ->
                         if (existing.id == state.editingItemId) {
                             existing.copy(
+                                productName = state.editingProductName.trim(),
                                 quantity = qtyBd,
                                 quantityDisplay = qtyDisplay,
                                 unit = state.unit,
@@ -320,6 +339,7 @@ class CalculatorViewModel(
                 state.copy(
                     mode = CalculatorMode.ADD_ITEMS,
                     editingItemId = item.id,
+                    editingProductName = item.productName,
                     quantityInput = item.quantityDisplay,
                     unit = item.unit,
                     rateInput = item.rateDisplay,
@@ -328,6 +348,12 @@ class CalculatorViewModel(
                 )
             )
         }
+        persistDraft()
+    }
+
+    fun setEditingProductName(name: String) {
+        if (_uiState.value.editingItemId == null) return
+        _uiState.update { it.copy(editingProductName = name) }
         persistDraft()
     }
 
@@ -412,18 +438,18 @@ class CalculatorViewModel(
         }
     }
 
-    fun completeSaleOrFocusPayment() {
+    fun completeSaleOrFocusPayment(currency: BillCurrency = BillCurrency.BDT) {
         val state = _uiState.value
         if (state.activeInput == ActiveInput.PAYMENT) {
-            completeSale()
+            completeSale(currency)
             return
         }
         if (state.items.isEmpty()) {
             onEnterPressed()
             return
         }
-        if (state.paidInput.isNotBlank() && state.paymentEvaluation.isSufficient) {
-            completeSale()
+        if (state.canCompleteSale) {
+            completeSale(currency)
         } else {
             savedStateHandle["activeInput"] = ActiveInput.PAYMENT.name
             savedStateHandle["mode"] = CalculatorMode.PAYMENT.name
@@ -437,7 +463,11 @@ class CalculatorViewModel(
         }
     }
 
-    fun completeSale() {
+    fun dismissCreditForm() {
+        _uiState.update { if (it.isSavingSale) it else it.copy(awaitingCreditName = false, databaseError = false) }
+    }
+
+    fun completeSale(currency: BillCurrency = BillCurrency.BDT, customerName: String? = null) {
         val state = _uiState.value
         if (state.isSavingSale || state.items.isEmpty()) return
         if (state.paidInput.isBlank()) {
@@ -445,7 +475,13 @@ class CalculatorViewModel(
             return
         }
         val eval = state.paymentEvaluation
-        if (!eval.isSufficient) {
+        val name = customerName?.let(CustomerNames::clean)
+        if (customerName != null && (!state.awaitingCreditName || !state.isCreditPayment || name.isNullOrEmpty())) return
+        if (state.isCreditPayment && name == null) {
+            _uiState.update { it.copy(awaitingCreditName = true, validationError = null, databaseError = false) }
+            return
+        }
+        if (!eval.isSufficient && !state.isCreditPayment) {
             _uiState.update { it.copy(validationError = ValidationError.INSUFFICIENT_PAYMENT) }
             return
         }
@@ -457,7 +493,9 @@ class CalculatorViewModel(
                 totalAmount = eval.totalAmount,
                 paidAmount = eval.paidAmount,
                 changeAmount = eval.changeAmount,
-                status = if (eval.status == PaymentStatus.EXACT) PaymentStatus.EXACT else PaymentStatus.CHANGE_DUE
+                currency = currency,
+                customerName = name,
+                status = if (name == null) eval.status else PaymentStatus.ON_CREDIT
             )
             if (saved.isSuccess) {
                 savedStateHandle["qty"] = ""
@@ -466,7 +504,11 @@ class CalculatorViewModel(
                 savedStateHandle["unit"] = UnitType.KG.name
                 savedStateHandle["activeInput"] = ActiveInput.QUANTITY.name
                 savedStateHandle["mode"] = CalculatorMode.ADD_ITEMS.name
-                _uiState.value = CalculatorUiState(saleSavedEvent = true)
+                _uiState.value = CalculatorUiState(
+                    saleSavedEvent = true,
+                    savedCreditCustomer = name,
+                    savedCreditDue = name?.let { eval.remainingDue }
+                )
             } else {
                 _uiState.update { it.copy(isSavingSale = false, databaseError = true) }
             }
@@ -474,10 +516,11 @@ class CalculatorViewModel(
     }
 
     fun consumeSaleSavedEvent() {
-        _uiState.update { it.copy(saleSavedEvent = false) }
+        _uiState.update { it.copy(saleSavedEvent = false, savedCreditCustomer = null, savedCreditDue = null) }
     }
 
     fun resetNewBill() {
+        if (_uiState.value.isSavingSale) return
         savedStateHandle["qty"] = ""
         savedStateHandle["rate"] = ""
         savedStateHandle["paid"] = ""
@@ -489,12 +532,13 @@ class CalculatorViewModel(
             activeInput = ActiveInput.QUANTITY,
             mode = CalculatorMode.ADD_ITEMS
         )
-        viewModelScope.launch { storage.clearDraft() }
+        writeDraft { storage.clearDraft() }
     }
 
     private fun persistDraft() {
         val s = _uiState.value
-        viewModelScope.launch {
+        if (s.isSavingSale) return
+        writeDraft {
             storage.saveDraft(
                 DraftBillSnapshot(
                     items = s.items,
@@ -502,9 +546,23 @@ class CalculatorViewModel(
                     rateInput = s.rateInput,
                     unit = s.unit,
                     paidInput = s.paidInput,
+                    editingItemId = s.editingItemId,
+                    editingProductName = s.editingItemId?.let { s.editingProductName },
                     mode = s.mode
                 )
             )
+        }
+    }
+
+    private fun writeDraft(write: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                write()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(databaseError = true) }
+            }
         }
     }
 

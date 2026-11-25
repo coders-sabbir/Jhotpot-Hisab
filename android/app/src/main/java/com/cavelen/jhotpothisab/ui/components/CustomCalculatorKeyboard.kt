@@ -46,12 +46,14 @@ fun CustomCalculatorKeyboard(
     hasItems: Boolean,
     isDraftBlank: Boolean,
     canCompleteSale: Boolean,
+    isCreditPayment: Boolean,
     keyMinHeight: Dp,
     spacing: Dp,
     onKeypadAction: (KeypadAction) -> Unit,
     onEnterPressed: () -> Unit,
     onCompleteSaleOrFocusPayment: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compactLandscape: Boolean = false
 ) {
     val haptics = LocalHapticFeedback.current
     val colors = JhotpotTheme.colors
@@ -65,6 +67,7 @@ fun CustomCalculatorKeyboard(
         (hasItems && isDraftBlank && activeInput != ActiveInput.RATE && !isEditing)
 
     val primaryLabel = when {
+        showCompleteSalePrimary && isCreditPayment -> stringResource(R.string.record_credit)
         showCompleteSalePrimary -> stringResource(R.string.complete_sale)
         activeInput == ActiveInput.QUANTITY -> stringResource(R.string.enter_next_rate)
         isEditing -> stringResource(R.string.update_item)
@@ -84,185 +87,120 @@ fun CustomCalculatorKeyboard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing)
-        ) {
-            DigitButton("1", "key_1", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_1) }
-            DigitButton("2", "key_2", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_2) }
-            DigitButton("3", "key_3", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_3) }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing)
-        ) {
-            DigitButton("4", "key_4", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_4) }
-            DigitButton("5", "key_5", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_5) }
-            DigitButton("6", "key_6", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_6) }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing)
-        ) {
-            DigitButton("7", "key_7", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_7) }
-            DigitButton("8", "key_8", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_8) }
-            DigitButton("9", "key_9", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_9) }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing)
-        ) {
-            OutlinedButton(
-                onClick = { press(KeypadAction.CLEAR) },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = keyMinHeight)
-                    .testTag("key_clear"),
-                shape = JhotpotShapes.Button,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = colors.secondarySurface
-                ),
-                border = BorderStroke(JhotpotDimens.BorderWidth, colors.cardBorder),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = "C",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.errorColor,
-                    maxLines = 1
-                )
-            }
-
-            DigitButton("0", "key_0", keyMinHeight, Modifier.weight(1f)) { press(KeypadAction.DIGIT_0) }
-
-            OutlinedButton(
-                onClick = { press(KeypadAction.BACKSPACE) },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = keyMinHeight)
-                    .testTag("key_backspace"),
-                shape = JhotpotShapes.Button,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = colors.secondarySurface
-                ),
-                border = BorderStroke(JhotpotDimens.BorderWidth, colors.cardBorder),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Backspace,
-                    contentDescription = stringResource(R.string.keypad_backspace),
-                    tint = colors.primaryText,
-                    modifier = Modifier.size(JhotpotDimens.IconMedium)
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing)
-        ) {
-            OutlinedButton(
-                onClick = { press(KeypadAction.DECIMAL) },
-                enabled = allowDecimal,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = keyMinHeight)
-                    .testTag("key_dot"),
-                shape = JhotpotShapes.Button,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = colors.secondarySurface,
-                    disabledContainerColor = colors.secondarySurface.copy(alpha = 0.5f)
-                ),
-                border = BorderStroke(JhotpotDimens.BorderWidth, colors.cardBorder),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = ".",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (allowDecimal) {
-                        colors.primaryText
-                    } else {
-                        colors.secondaryText.copy(alpha = 0.4f)
-                    },
-                    maxLines = 1
-                )
-            }
-
-            Button(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    if (showCompleteSalePrimary) {
-                        onCompleteSaleOrFocusPayment()
-                    } else {
-                        onEnterPressed()
+        val rows = if (compactLandscape) landscapeRows else standardRows
+        rows.forEachIndexed { index, row ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                for (action in row) {
+                    KeypadButton(action, allowDecimal, keyMinHeight, Modifier.weight(1f)) { press(action) }
+                }
+                if (index == rows.lastIndex) {
+                    Button(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            if (showCompleteSalePrimary) {
+                                onCompleteSaleOrFocusPayment()
+                            } else {
+                                onEnterPressed()
+                            }
+                        },
+                        enabled = primaryEnabled,
+                        modifier = Modifier
+                            .weight(if (compactLandscape) 3f else 2f)
+                            .heightIn(min = keyMinHeight)
+                            .testTag("key_enter"),
+                        shape = JhotpotShapes.Button,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primaryButton,
+                            contentColor = colors.onPrimaryButton,
+                            disabledContainerColor = colors.primaryButton.copy(alpha = 0.4f),
+                            disabledContentColor = colors.onPrimaryButton.copy(alpha = 0.7f)
+                        ),
+                        contentPadding = PaddingValues(horizontal = JhotpotDimens.SpaceMd, vertical = JhotpotDimens.SpaceSm)
+                    ) {
+                        Text(
+                            text = primaryLabel,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (showCompleteSalePrimary) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(JhotpotDimens.IconSmall)
+                            )
+                        }
                     }
-                },
-                enabled = primaryEnabled,
-                modifier = Modifier
-                    .weight(2f)
-                    .heightIn(min = keyMinHeight)
-                    .testTag("key_enter"),
-                shape = JhotpotShapes.Button,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryButton,
-                    contentColor = colors.onPrimaryButton,
-                    disabledContainerColor = colors.primaryButton.copy(alpha = 0.4f),
-                    disabledContentColor = colors.onPrimaryButton.copy(alpha = 0.7f)
-                ),
-                contentPadding = PaddingValues(horizontal = JhotpotDimens.SpaceMd, vertical = JhotpotDimens.SpaceSm)
-            ) {
-                Text(
-                    text = primaryLabel,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (showCompleteSalePrimary) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(JhotpotDimens.IconSmall)
-                    )
                 }
             }
         }
     }
 }
 
+private val digitRows = listOf(
+    listOf(KeypadAction.DIGIT_1, KeypadAction.DIGIT_2, KeypadAction.DIGIT_3),
+    listOf(KeypadAction.DIGIT_4, KeypadAction.DIGIT_5, KeypadAction.DIGIT_6),
+    listOf(KeypadAction.DIGIT_7, KeypadAction.DIGIT_8, KeypadAction.DIGIT_9)
+)
+private val standardRows = digitRows + listOf(
+    listOf(KeypadAction.CLEAR, KeypadAction.DIGIT_0, KeypadAction.BACKSPACE), listOf(KeypadAction.DECIMAL)
+)
+private val landscapeRows = listOf(
+    digitRows[0] + KeypadAction.CLEAR, digitRows[1] + KeypadAction.BACKSPACE,
+    digitRows[2] + KeypadAction.DECIMAL, listOf(KeypadAction.DIGIT_0)
+)
+
 @Composable
-private fun DigitButton(
-    label: String,
-    tag: String,
-    minHeight: Dp,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+private fun KeypadButton(
+    action: KeypadAction, allowDecimal: Boolean, minHeight: Dp, modifier: Modifier, onClick: () -> Unit
 ) {
     val colors = JhotpotTheme.colors
+    val label = when (action) {
+        KeypadAction.CLEAR -> "C"
+        KeypadAction.DECIMAL -> "."
+        KeypadAction.BACKSPACE -> ""
+        else -> action.name.removePrefix("DIGIT_")
+    }
+    val tag = when (action) {
+        KeypadAction.CLEAR -> "key_clear"
+        KeypadAction.DECIMAL -> "key_dot"
+        KeypadAction.BACKSPACE -> "key_backspace"
+        else -> "key_$label"
+    }
+    val enabled = allowDecimal || action != KeypadAction.DECIMAL
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier
-            .heightIn(min = minHeight)
-            .testTag(tag),
+        enabled = enabled,
+        modifier = modifier.heightIn(min = minHeight).testTag(tag),
         shape = JhotpotShapes.Button,
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = colors.secondarySurface
+            containerColor = colors.secondarySurface,
+            disabledContainerColor = colors.secondarySurface.copy(alpha = 0.5f)
         ),
         border = BorderStroke(JhotpotDimens.BorderWidth, colors.cardBorder),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
     ) {
-        Text(
-            text = label,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.primaryText,
-            maxLines = 1
-        )
+        if (action == KeypadAction.BACKSPACE) {
+            Icon(Icons.AutoMirrored.Rounded.Backspace, stringResource(R.string.keypad_backspace),
+                tint = colors.primaryText, modifier = Modifier.size(JhotpotDimens.IconMedium))
+        } else {
+            Text(
+                text = label,
+                fontSize = when (action) {
+                    KeypadAction.CLEAR -> 18.sp
+                    KeypadAction.DECIMAL -> 22.sp
+                    else -> 20.sp
+                },
+                fontWeight = if (action == KeypadAction.CLEAR || action == KeypadAction.DECIMAL) FontWeight.Bold else FontWeight.SemiBold,
+                color = when {
+                    !enabled -> colors.secondaryText.copy(alpha = 0.4f)
+                    action == KeypadAction.CLEAR -> colors.errorColor
+                    else -> colors.primaryText
+                },
+                maxLines = 1
+            )
+        }
     }
 }

@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.savedstate.SavedStateRegistryOwner
 import com.cavelen.jhotpothisab.JhotpotHisabApp
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 class JhotpotHisabViewModelFactory(
     private val app: JhotpotHisabApp,
@@ -26,7 +28,7 @@ class JhotpotHisabViewModelFactory(
                 ) as T
             }
             modelClass.isAssignableFrom(HistoryViewModel::class.java) -> {
-                HistoryViewModel(storage = app.billRepository) as T
+                app.historyViewModel() as T
             }
             modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
                 SettingsViewModel(
@@ -45,12 +47,18 @@ class JhotpotHisabViewModelFactory(
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return when {
                         modelClass.isAssignableFrom(HistoryViewModel::class.java) -> {
-                            HistoryViewModel(storage = app.billRepository) as T
+                            app.historyViewModel() as T
                         }
                         modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
                             SettingsViewModel(
                                 preferencesDataStore = app.preferencesDataStore,
                                 topicManager = app.appUpdateTopicManager
+                            ) as T
+                        }
+                        modelClass.isAssignableFrom(CustomerLedgerViewModel::class.java) -> {
+                            CustomerLedgerViewModel(
+                                storage = app.billRepository,
+                                selectedCurrency = app.selectedCurrency()
                             ) as T
                         }
                         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
@@ -59,3 +67,11 @@ class JhotpotHisabViewModelFactory(
             }
     }
 }
+
+private fun JhotpotHisabApp.selectedCurrency() =
+    preferencesDataStore.preferencesFlow.map { it.currency }.distinctUntilChanged()
+
+private fun JhotpotHisabApp.historyViewModel() = HistoryViewModel(
+    storage = billRepository,
+    selectedCurrency = selectedCurrency()
+)

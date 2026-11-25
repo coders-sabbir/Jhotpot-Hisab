@@ -23,6 +23,8 @@ fun ConfirmActionDialog(
     onDismiss: () -> Unit
 ) {
     val colors = JhotpotTheme.colors
+    val confirmLabel = stringResource(R.string.confirm)
+    val cancelLabel = stringResource(R.string.cancel)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -55,7 +57,7 @@ fun ConfirmActionDialog(
                 )
             ) {
                 Text(
-                    text = stringResource(R.string.confirm),
+                    text = confirmLabel,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -71,7 +73,7 @@ fun ConfirmActionDialog(
                 border = BorderStroke(JhotpotDimens.BorderWidth, colors.cardBorder)
             ) {
                 Text(
-                    text = stringResource(R.string.cancel),
+                    text = cancelLabel,
                     fontWeight = FontWeight.Medium
                 )
             }

@@ -25,6 +25,7 @@
 -keepclassmembers class com.cavelen.jhotpothisab.domain.model.PaymentStatus { *; }
 -keepclassmembers class com.cavelen.jhotpothisab.domain.model.CalculatorMode { *; }
 -keepclassmembers class com.cavelen.jhotpothisab.domain.model.AppLanguage { *; }
+-keepclassmembers class com.cavelen.jhotpothisab.domain.model.BillCurrency { *; }
 -keepclassmembers class com.cavelen.jhotpothisab.domain.model.ThemeMode { *; }
 
 # Preserve AndroidManifest entry points explicitly referenced by the system / FCM

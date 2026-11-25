@@ -132,6 +132,7 @@ fun SalesHistoryHeader(
     compact: Boolean,
     onBack: () -> Unit,
     onOpenCalendar: () -> Unit,
+    exportAction: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -196,6 +197,7 @@ fun SalesHistoryHeader(
                     }
                 }
 
+                exportAction()
                 Surface(
                     modifier = Modifier
                         .size(JhotpotDimens.MinTouchTarget)
@@ -451,6 +453,7 @@ fun DateNavigationBar(
 
 @Composable
 fun SalesSummaryCardsSection(
+    creditOnly: Boolean,
     totalSalesFormatted: String,
     totalBillsFormatted: String,
     totalItemsFormatted: String,
@@ -459,7 +462,7 @@ fun SalesSummaryCardsSection(
     compact: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val salesTitle = stringResource(R.string.total_sales_label)
+    val salesTitle = stringResource(if (creditOnly) R.string.remaining_due else R.string.total_sales_label)
     val billsTitle = stringResource(R.string.total_bills_label)
     val itemsTitle = stringResource(R.string.total_items_label)
 

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -75,6 +76,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -84,6 +86,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cavelen.jhotpothisab.R
+import com.cavelen.jhotpothisab.ui.components.LocalBillCurrency
 import com.cavelen.jhotpothisab.domain.calculator.HisabCalculator
 import com.cavelen.jhotpothisab.domain.calculator.KeypadAction
 import com.cavelen.jhotpothisab.domain.model.ActiveInput
@@ -95,6 +98,7 @@ import com.cavelen.jhotpothisab.ui.adaptive.HeightBucket
 import com.cavelen.jhotpothisab.ui.adaptive.WidthBucket
 import com.cavelen.jhotpothisab.ui.adaptive.computeAdaptiveUiSpec
 import com.cavelen.jhotpothisab.ui.adaptive.rememberFoldablePosture
+import com.cavelen.jhotpothisab.ui.components.ProductBadge
 import com.cavelen.jhotpothisab.ui.components.BillingDisplayCard
 import com.cavelen.jhotpothisab.ui.components.ConfirmActionDialog
 import com.cavelen.jhotpothisab.ui.components.CustomCalculatorKeyboard
@@ -119,13 +123,17 @@ fun CalculatorScreen(
     onAddButtonPressed: () -> Unit,
     onCompleteSaleOrFocusPayment: () -> Unit,
     onEditItem: (BillItem) -> Unit,
+    onProductNameChange: (String) -> Unit,
     onCancelEdit: () -> Unit,
     onDeleteItem: (String) -> Unit,
     onClearAllItems: () -> Unit,
     onResetBill: () -> Unit,
     onConsumeSaleSaved: () -> Unit,
+    onSaveCredit: (String) -> Unit,
+    onDismissCredit: () -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenLedger: () -> Unit = {}
 ) {
     var showNewBillConfirm by remember { mutableStateOf(false) }
     var showClearAllConfirm by remember { mutableStateOf(false) }
@@ -133,10 +141,21 @@ fun CalculatorScreen(
     val saleSavedMsg = stringResource(R.string.sale_saved_msg)
     val foldablePosture by rememberFoldablePosture()
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val currency = LocalBillCurrency.current
+    // What the customer owed before the credit sale being saved, for the confirmation message.
+    var creditPreviousDue by remember { mutableStateOf(BigDecimal.ZERO) }
 
     LaunchedEffect(uiState.saleSavedEvent) {
         if (uiState.saleSavedEvent) {
-            snackbarHostState.showSnackbar(saleSavedMsg)
+            val creditCustomer = uiState.savedCreditCustomer
+            val message = if (creditCustomer != null) {
+                val totalDue = creditPreviousDue.add(uiState.savedCreditDue ?: BigDecimal.ZERO)
+                context.getString(R.string.credit_saved_msg, creditCustomer, HisabCalculator.formatCurrency(totalDue, currency))
+            } else {
+                saleSavedMsg
+            }
+            snackbarHostState.showSnackbar(message)
             onConsumeSaleSaved()
         }
     }
@@ -198,12 +217,14 @@ fun CalculatorScreen(
                         onAddButtonPressed = onAddButtonPressed,
                         onCompleteSaleOrFocusPayment = onCompleteSaleOrFocusPayment,
                         onEditItem = onEditItem,
+                        onProductNameChange = onProductNameChange,
                         onCancelEdit = onCancelEdit,
                         onDeleteItem = onDeleteItem,
                         onRequestClearAll = requestClearAll,
                         onRequestNewBill = requestNewBill,
                         onOpenHistory = onOpenHistory,
-                        onOpenSettings = onOpenSettings
+                        onOpenSettings = onOpenSettings,
+                        onOpenLedger = onOpenLedger
                     )
                 }
             }
@@ -220,14 +241,30 @@ fun CalculatorScreen(
                 onAddButtonPressed = onAddButtonPressed,
                 onCompleteSaleOrFocusPayment = onCompleteSaleOrFocusPayment,
                 onEditItem = onEditItem,
+                onProductNameChange = onProductNameChange,
                 onCancelEdit = onCancelEdit,
                 onDeleteItem = onDeleteItem,
                 onRequestClearAll = requestClearAll,
                 onRequestNewBill = requestNewBill,
                 onOpenHistory = onOpenHistory,
-                onOpenSettings = onOpenSettings
+                onOpenSettings = onOpenSettings,
+                onOpenLedger = onOpenLedger
             )
         }
+    }
+
+    if (uiState.awaitingCreditName) {
+        CreditSaleDialog(
+            evaluation = uiState.paymentEvaluation,
+            currency = currency,
+            saving = uiState.isSavingSale,
+            saveFailed = uiState.databaseError,
+            onSave = { name, previousDue ->
+                creditPreviousDue = previousDue
+                onSaveCredit(name)
+            },
+            onDismiss = onDismissCredit
+        )
     }
 
     if (showNewBillConfirm) {
@@ -268,18 +305,26 @@ private fun SinglePaneCalculatorLayout(
     onAddButtonPressed: () -> Unit,
     onCompleteSaleOrFocusPayment: () -> Unit,
     onEditItem: (BillItem) -> Unit,
+    onProductNameChange: (String) -> Unit,
     onCancelEdit: () -> Unit,
     onDeleteItem: (String) -> Unit,
     onRequestClearAll: () -> Unit,
     onRequestNewBill: () -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenLedger: () -> Unit
 ) {
     val isUltraCompact = spec.heightBucket == HeightBucket.ULTRA_COMPACT
     val isNarrow = spec.widthBucket == WidthBucket.COMPACT_NARROW
     val colors = JhotpotTheme.colors
     val cardSurfaceColor = colors.cardSurface
     val cardBorderColor = colors.cardBorder
+
+    val itemListState = rememberLazyListState()
+    LaunchedEffect(uiState.editingItemId) {
+        // The edit controls follow the billing summary at the top of this list.
+        if (uiState.editingItemId != null) itemListState.scrollToItem(1)
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -313,7 +358,8 @@ private fun SinglePaneCalculatorLayout(
                         compact = spec.compactHeader,
                         onOpenHistory = onOpenHistory,
                         onOpenSettings = onOpenSettings,
-                        onRequestNewBill = onRequestNewBill
+                        onRequestNewBill = onRequestNewBill,
+                        onOpenLedger = onOpenLedger
                     )
                 }
             }
@@ -351,7 +397,8 @@ private fun SinglePaneCalculatorLayout(
                             isEditing = uiState.editingItemId != null,
                             hasItems = uiState.items.isNotEmpty(),
                             isDraftBlank = uiState.quantityInput.isEmpty() && uiState.rateInput.isEmpty(),
-                            canCompleteSale = !uiState.isSavingSale && uiState.items.isNotEmpty() && uiState.paymentEvaluation.isSufficient,
+                            canCompleteSale = uiState.canCompleteSale,
+                            isCreditPayment = uiState.isCreditPayment,
                             keyMinHeight = spec.keypadKeyMinHeight,
                             spacing = spec.keypadSpacing,
                             onKeypadAction = onKeypadAction,
@@ -364,6 +411,7 @@ private fun SinglePaneCalculatorLayout(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = itemListState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -392,6 +440,12 @@ private fun SinglePaneCalculatorLayout(
                 Spacer(modifier = Modifier.height(spec.sectionSpacing))
             }
 
+            uiState.editingItemId?.let { id ->
+                item(key = "product_name_$id") {
+                    ProductNameField(uiState.editingProductName, onProductNameChange)
+                    Spacer(modifier = Modifier.height(spec.sectionSpacing))
+                }
+            }
             item(key = "unit_qty_rate_inputs") {
                 UnitQuantityRateRow(
                     unit = uiState.unit,
@@ -454,12 +508,14 @@ private fun TwoPaneCalculatorLayout(
     onAddButtonPressed: () -> Unit,
     onCompleteSaleOrFocusPayment: () -> Unit,
     onEditItem: (BillItem) -> Unit,
+    onProductNameChange: (String) -> Unit,
     onCancelEdit: () -> Unit,
     onDeleteItem: (String) -> Unit,
     onRequestClearAll: () -> Unit,
     onRequestNewBill: () -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenLedger: () -> Unit
 ) {
     val hinge = spec.foldablePosture
     val paneGap = if (hinge.hasVerticalHinge) hinge.hingeGapDp else 16.dp
@@ -502,6 +558,7 @@ private fun TwoPaneCalculatorLayout(
                     onOpenHistory = onOpenHistory,
                     onOpenSettings = onOpenSettings,
                     onRequestNewBill = onRequestNewBill,
+                    onOpenLedger = onOpenLedger,
                     modifier = Modifier.testTag("fixed_top_navbar")
                 )
 
@@ -567,6 +624,9 @@ private fun TwoPaneCalculatorLayout(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(spec.sectionSpacing)
                     ) {
+                        if (uiState.editingItemId != null) {
+                            ProductNameField(uiState.editingProductName, onProductNameChange)
+                        }
                         UnitQuantityRateRow(
                             unit = uiState.unit,
                             quantity = uiState.quantityInput,
@@ -599,12 +659,14 @@ private fun TwoPaneCalculatorLayout(
                         isEditing = uiState.editingItemId != null,
                         hasItems = uiState.items.isNotEmpty(),
                         isDraftBlank = uiState.quantityInput.isEmpty() && uiState.rateInput.isEmpty(),
-                        canCompleteSale = !uiState.isSavingSale && uiState.items.isNotEmpty() && uiState.paymentEvaluation.isSufficient,
+                        canCompleteSale = uiState.canCompleteSale,
+                        isCreditPayment = uiState.isCreditPayment,
                         keyMinHeight = spec.keypadKeyMinHeight,
                         spacing = spec.keypadSpacing,
                         onKeypadAction = onKeypadAction,
                         onEnterPressed = onEnterPressed,
                         onCompleteSaleOrFocusPayment = onCompleteSaleOrFocusPayment,
+                        compactLandscape = spec.heightBucket == HeightBucket.ULTRA_COMPACT,
                         modifier = Modifier.testTag("fixed_bottom_keyboard")
                     )
                 }
@@ -663,7 +725,7 @@ private fun AddToListButtonRow(
                         .padding(horizontal = JhotpotDimens.SpaceSm, vertical = 2.dp)
                 ) {
                     Text(
-                        text = HisabCalculator.formatCurrency(currentItemPreview),
+                        text = HisabCalculator.formatCurrency(currentItemPreview, LocalBillCurrency.current),
                         color = colors.onPrimaryButton,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -707,6 +769,8 @@ private fun ValidationErrorBanner(
     val colors = JhotpotTheme.colors
     val errorText = if (databaseError) {
         stringResource(R.string.err_database)
+    } else if (validationError == ValidationError.EMPTY_RATE) {
+        stringResource(R.string.err_empty_rate, LocalBillCurrency.current.symbol)
     } else {
         stringResource(validationError!!.toMessageRes())
     }
@@ -782,7 +846,7 @@ private fun UnitQuantityRateRow(
                 )
             }
             InputSelectorBox(
-                label = stringResource(R.string.rate_label),
+                label = stringResource(R.string.rate_label, LocalBillCurrency.current.symbol),
                 value = rate.ifEmpty { "0" },
                 isPlaceholder = rate.isEmpty(),
                 isActive = activeInput == ActiveInput.RATE,
@@ -823,7 +887,7 @@ private fun UnitQuantityRateRow(
             )
 
             InputSelectorBox(
-                label = stringResource(R.string.rate_label),
+                label = stringResource(R.string.rate_label, LocalBillCurrency.current.symbol),
                 value = rate.ifEmpty { "0" },
                 isPlaceholder = rate.isEmpty(),
                 isActive = activeInput == ActiveInput.RATE,
@@ -1072,7 +1136,9 @@ private fun LazyListScope.billItemListLazyItems(
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
+                            if (item.productName.isNotBlank()) {
+                                ProductBadge(item.productName)
+                            } else Icon(
                                 imageVector = unitIcon(item.unit),
                                 contentDescription = null,
                                 tint = if (isBeingEdited) colors.highlightText else colors.secondaryText,
@@ -1082,7 +1148,7 @@ private fun LazyListScope.billItemListLazyItems(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.item_row_title, index + 1),
+                                text = item.productName.ifBlank { stringResource(R.string.item_row_title, index + 1) },
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (isBeingEdited) colors.highlightText else colors.primaryText,
@@ -1090,7 +1156,7 @@ private fun LazyListScope.billItemListLazyItems(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${item.quantityDisplay} $unitLabel × ৳${item.rateDisplay}",
+                                text = "${item.quantityDisplay} $unitLabel × ${LocalBillCurrency.current.symbol}${item.rateDisplay}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.secondaryText,
                                 maxLines = 1,
@@ -1101,7 +1167,7 @@ private fun LazyListScope.billItemListLazyItems(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = HisabCalculator.formatCurrency(item.total),
+                            text = HisabCalculator.formatCurrency(item.total, LocalBillCurrency.current),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isBeingEdited) colors.highlightText else colors.primaryText,

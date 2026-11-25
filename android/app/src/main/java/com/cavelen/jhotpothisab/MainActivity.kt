@@ -12,7 +12,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +20,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.cavelen.jhotpothisab.ui.components.LocalBillCurrency
+import com.cavelen.jhotpothisab.ui.components.LocalShopProfile
+import com.cavelen.jhotpothisab.ui.components.ShopProfile
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.notifications.NotificationChannelManager
 import com.cavelen.jhotpothisab.notifications.NotificationPayloadParser
@@ -28,11 +30,14 @@ import com.cavelen.jhotpothisab.notifications.NotificationTapAction
 import com.cavelen.jhotpothisab.notifications.UpdateNotificationConstants
 import com.cavelen.jhotpothisab.ui.about.AboutScreen
 import com.cavelen.jhotpothisab.ui.calculator.CalculatorScreen
+import com.cavelen.jhotpothisab.ui.credit.CustomerLedgerScreen
+import com.cavelen.jhotpothisab.ui.credit.LocalCustomers
 import com.cavelen.jhotpothisab.ui.history.HistoryScreen
 import com.cavelen.jhotpothisab.ui.settings.SettingsScreen
 import com.cavelen.jhotpothisab.ui.splash.SplashScreen
 import com.cavelen.jhotpothisab.ui.theme.JhotpotHisabTheme
 import com.cavelen.jhotpothisab.viewmodel.CalculatorViewModel
+import com.cavelen.jhotpothisab.viewmodel.CustomerLedgerViewModel
 import com.cavelen.jhotpothisab.viewmodel.HistoryViewModel
 import com.cavelen.jhotpothisab.viewmodel.JhotpotHisabViewModelFactory
 import com.cavelen.jhotpothisab.viewmodel.SettingsViewModel
@@ -44,6 +49,7 @@ private object Routes {
     const val HISTORY = "history"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
+    const val LEDGER = "ledger"
 }
 
 class MainActivity : ComponentActivity() {
@@ -58,15 +64,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(factory = simpleFactory)
+            val prefs = settingsViewModel.preferences.collectAsStateWithLifecycle().value ?: return@setContent
             val calculatorViewModel: CalculatorViewModel = viewModel(factory = savedStateFactory)
             val historyViewModel: HistoryViewModel = viewModel(factory = simpleFactory)
+            val ledgerViewModel: CustomerLedgerViewModel = viewModel(factory = simpleFactory)
 
-            val prefs by settingsViewModel.preferences.collectAsStateWithLifecycle()
             val isSyncingNotificationPref by settingsViewModel.isSyncingNotificationPref.collectAsStateWithLifecycle()
             val lastSubscriptionFailed by settingsViewModel.lastSubscriptionFailed.collectAsStateWithLifecycle()
             val notificationFeedback by settingsViewModel.notificationFeedback.collectAsStateWithLifecycle()
             val calculatorUiState by calculatorViewModel.uiState.collectAsStateWithLifecycle()
-            val historyUiState by historyViewModel.uiState.collectAsStateWithLifecycle()
 
             val baseContext = LocalContext.current
 
@@ -86,89 +92,107 @@ class MainActivity : ComponentActivity() {
             val localizedContext = remember(prefs.language, baseContext) {
                 createLocalizedContext(baseContext, prefs.language)
             }
+            val navController = rememberNavController()
 
-            key(prefs.language) {
-                CompositionLocalProvider(
-                    LocalContext provides localizedContext,
-                    LocalConfiguration provides localizedContext.resources.configuration
-                ) {
-                    JhotpotHisabTheme(themeMode = prefs.themeMode) {
-                        val navController = rememberNavController()
-
-                        NavHost(
-                            navController = navController,
-                            startDestination = Routes.SPLASH
-                        ) {
-                            composable(Routes.SPLASH) {
-                                SplashScreen(
-                                    onFinished = {
-                                        navController.navigate(Routes.CALCULATOR) {
-                                            popUpTo(Routes.SPLASH) { inclusive = true }
-                                        }
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalBillCurrency provides prefs.currency,
+                LocalCustomers provides ledgerViewModel.customers,
+                LocalShopProfile provides ShopProfile(prefs.shopName, prefs.shopPhone),
+                LocalConfiguration provides localizedContext.resources.configuration
+            ) {
+                JhotpotHisabTheme(themeMode = prefs.themeMode) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = Routes.SPLASH
+                    ) {
+                        composable(Routes.SPLASH) {
+                            SplashScreen(
+                                onFinished = {
+                                    navController.navigate(Routes.CALCULATOR) {
+                                        launchSingleTop = true
+                                        popUpTo(Routes.SPLASH) { inclusive = true }
                                     }
-                                )
-                            }
+                                }
+                            )
+                        }
 
-                            composable(Routes.CALCULATOR) {
-                                CalculatorScreen(
-                                    uiState = calculatorUiState,
-                                    onSelectActiveInput = calculatorViewModel::selectActiveInput,
-                                    onChangeUnit = calculatorViewModel::changeUnit,
-                                    onKeypadAction = calculatorViewModel::onKeypadAction,
-                                    onQuickCash = calculatorViewModel::setQuickCash,
-                                    onEnterPressed = calculatorViewModel::onEnterPressed,
-                                    onAddButtonPressed = calculatorViewModel::onAddButtonPressed,
-                                    onCompleteSaleOrFocusPayment = calculatorViewModel::completeSaleOrFocusPayment,
-                                    onEditItem = calculatorViewModel::startEditItem,
-                                    onCancelEdit = calculatorViewModel::cancelEdit,
-                                    onDeleteItem = calculatorViewModel::deleteItem,
-                                    onClearAllItems = calculatorViewModel::clearAllItems,
-                                    onResetBill = calculatorViewModel::resetNewBill,
-                                    onConsumeSaleSaved = calculatorViewModel::consumeSaleSavedEvent,
-                                    onOpenHistory = { navController.navigate(Routes.HISTORY) },
-                                    onOpenSettings = { navController.navigate(Routes.SETTINGS) }
-                                )
-                            }
+                        composable(Routes.CALCULATOR) {
+                            CalculatorScreen(
+                                uiState = calculatorUiState,
+                                onSelectActiveInput = calculatorViewModel::selectActiveInput,
+                                onChangeUnit = calculatorViewModel::changeUnit,
+                                onKeypadAction = calculatorViewModel::onKeypadAction,
+                                onQuickCash = calculatorViewModel::setQuickCash,
+                                onEnterPressed = { calculatorViewModel.onEnterPressed(prefs.currency) },
+                                onAddButtonPressed = calculatorViewModel::onAddButtonPressed,
+                                onCompleteSaleOrFocusPayment = { calculatorViewModel.completeSaleOrFocusPayment(prefs.currency) },
+                                onEditItem = calculatorViewModel::startEditItem,
+                                onProductNameChange = calculatorViewModel::setEditingProductName,
+                                onCancelEdit = calculatorViewModel::cancelEdit,
+                                onDeleteItem = calculatorViewModel::deleteItem,
+                                onClearAllItems = calculatorViewModel::clearAllItems,
+                                onResetBill = calculatorViewModel::resetNewBill,
+                                onConsumeSaleSaved = calculatorViewModel::consumeSaleSavedEvent,
+                                onSaveCredit = { name -> calculatorViewModel.completeSale(prefs.currency, name) },
+                                onDismissCredit = calculatorViewModel::dismissCreditForm,
+                                onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                                onOpenLedger = { navController.navigate(Routes.LEDGER) }
+                            )
+                        }
 
-                            composable(Routes.HISTORY) {
-                                HistoryScreen(
-                                    uiState = historyUiState,
-                                    onSelectPeriod = historyViewModel::selectPeriod,
-                                    onNavigatePeriod = historyViewModel::navigatePeriod,
-                                    onSelectDate = historyViewModel::selectDate,
-                                    onSelectWeek = historyViewModel::selectWeek,
-                                    onSelectMonth = historyViewModel::selectMonth,
-                                    onSelectBill = historyViewModel::selectBill,
-                                    onDeleteBill = historyViewModel::deleteBill,
-                                    onConsumeDeletedEvent = historyViewModel::consumeBillDeletedEvent,
-                                    onBack = { navController.popBackStack() }
-                                )
-                            }
+                        composable(Routes.LEDGER) {
+                            val customers by ledgerViewModel.customers.collectAsStateWithLifecycle()
+                            CustomerLedgerScreen(
+                                customers = customers,
+                                onReceivePayment = ledgerViewModel::receivePayment,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
 
-                            composable(Routes.SETTINGS) {
-                                SettingsScreen(
-                                    preferences = prefs,
-                                    onSelectLanguage = settingsViewModel::setLanguage,
-                                    onSelectThemeMode = settingsViewModel::setThemeMode,
-                                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                                    onBack = { navController.popBackStack() },
-                                    isSyncingNotificationPref = isSyncingNotificationPref,
-                                    lastSubscriptionFailed = lastSubscriptionFailed,
-                                    notificationFeedback = notificationFeedback,
-                                    onToggleUpdateNotifications = settingsViewModel::setUpdateNotificationsEnabled,
-                                    onRetryUpdateNotifications = settingsViewModel::retryUpdateNotificationSubscription,
-                                    onSyncNotificationSystemState = settingsViewModel::syncNotificationStateWithSystem,
-                                    onMarkNotificationPermissionAsked = settingsViewModel::markNotificationPermissionAsked,
-                                    onNotificationPermissionDenied = settingsViewModel::onNotificationPermissionDenied,
-                                    onConsumeNotificationFeedback = settingsViewModel::consumeNotificationFeedback
-                                )
-                            }
+                        composable(Routes.HISTORY) {
+                            val historyUiState by historyViewModel.uiState.collectAsStateWithLifecycle()
+                            HistoryScreen(
+                                uiState = historyUiState,
+                                onSelectPeriod = historyViewModel::selectPeriod,
+                                onNavigatePeriod = historyViewModel::navigatePeriod,
+                                onSelectDate = historyViewModel::selectDate,
+                                onSelectWeek = historyViewModel::selectWeek,
+                                onSelectMonth = historyViewModel::selectMonth,
+                                onSelectBill = historyViewModel::selectBill,
+                                onUpdatePayment = historyViewModel::updatePayment,
+                                onDeleteBill = historyViewModel::deleteBill,
+                                onConsumeDeletedEvent = historyViewModel::consumeBillDeletedEvent,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
 
-                            composable(Routes.ABOUT) {
-                                AboutScreen(
-                                    onBack = { navController.popBackStack() }
-                                )
-                            }
+                        composable(Routes.SETTINGS) {
+                            SettingsScreen(
+                                preferences = prefs,
+                                onSelectLanguage = settingsViewModel::setLanguage,
+                                onSelectCurrency = settingsViewModel::setCurrency,
+                                onSelectThemeMode = settingsViewModel::setThemeMode,
+                                onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                                onBack = { navController.popBackStack() },
+                                isSyncingNotificationPref = isSyncingNotificationPref,
+                                lastSubscriptionFailed = lastSubscriptionFailed,
+                                notificationFeedback = notificationFeedback,
+                                onToggleUpdateNotifications = settingsViewModel::setUpdateNotificationsEnabled,
+                                onRetryUpdateNotifications = settingsViewModel::retryUpdateNotificationSubscription,
+                                onSyncNotificationSystemState = settingsViewModel::syncNotificationStateWithSystem,
+                                onMarkNotificationPermissionAsked = settingsViewModel::markNotificationPermissionAsked,
+                                onNotificationPermissionDenied = settingsViewModel::onNotificationPermissionDenied,
+                                onConsumeNotificationFeedback = settingsViewModel::consumeNotificationFeedback,
+                                onSaveShopProfile = settingsViewModel::setShopProfile
+                            )
+                        }
+
+                        composable(Routes.ABOUT) {
+                            AboutScreen(
+                                onBack = { navController.popBackStack() }
+                            )
                         }
                     }
                 }

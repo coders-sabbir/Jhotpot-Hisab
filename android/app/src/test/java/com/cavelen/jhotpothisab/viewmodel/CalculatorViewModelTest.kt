@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.viewmodel
 
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.repository.BillStorage
 import com.cavelen.jhotpothisab.data.repository.DraftBillSnapshot
 import com.cavelen.jhotpothisab.data.repository.InMemoryBillStorage
@@ -139,6 +140,72 @@ class CalculatorViewModelTest {
     }
 
     @Test
+    fun `product name follows the edited item through draft restore cancel and checkout`() = runTest {
+        val storage = InMemoryBillStorage()
+        val vm = CalculatorViewModel(storage = storage)
+        vm.onKeypadAction(KeypadAction.DIGIT_2)
+        vm.onEnterPressed()
+        vm.onKeypadAction(KeypadAction.DIGIT_5)
+        vm.onEnterPressed()
+        val item = vm.uiState.value.items.single()
+        vm.startEditItem(item)
+        vm.setEditingProductName("  দুধ  ")
+
+        val restored = CalculatorViewModel(storage = storage)
+        assertEquals(item.id, restored.uiState.value.editingItemId)
+        restored.onAddButtonPressed()
+        val named = restored.uiState.value.items.single()
+        assertEquals(item.copy(productName = "দুধ"), named)
+
+        restored.startEditItem(named)
+        restored.setEditingProductName("Milk")
+        restored.cancelEdit()
+        assertEquals(named, restored.uiState.value.items.single())
+        restored.setQuickCash("10")
+        restored.completeSale()
+        assertEquals(named, storage.observeCompletedBills().first().single().items.single())
+    }
+
+    @Test
+    fun `zero payment saves a named credit bill only after confirmation`() = runTest {
+        val storage = InMemoryBillStorage()
+        val vm = CalculatorViewModel(storage = storage)
+        vm.onKeypadAction(KeypadAction.DIGIT_2)
+        vm.onEnterPressed()
+        vm.onKeypadAction(KeypadAction.DIGIT_5)
+        vm.onEnterPressed()
+        vm.selectActiveInput(ActiveInput.PAYMENT)
+        assertFalse(vm.uiState.value.canCompleteSale)
+
+        vm.setQuickCash("5")
+        // Paying part of the bill now leaves the rest on credit.
+        assertTrue(vm.uiState.value.isCreditPayment)
+        assertTrue(vm.uiState.value.canCompleteSale)
+        vm.onKeypadAction(KeypadAction.CLEAR)
+        repeat(2) { vm.onKeypadAction(KeypadAction.DIGIT_0) }
+        assertTrue(vm.uiState.value.canCompleteSale)
+        vm.completeSaleOrFocusPayment(BillCurrency.EUR)
+        assertTrue(vm.uiState.value.awaitingCreditName)
+        vm.completeSale(BillCurrency.EUR, "  ")
+        vm.dismissCreditForm()
+        assertFalse(vm.uiState.value.awaitingCreditName)
+        assertTrue(storage.observeCompletedBills().first().isEmpty())
+        assertEquals(1, vm.uiState.value.items.size)
+
+        vm.onEnterPressed(BillCurrency.EUR)
+        vm.completeSale(BillCurrency.EUR, "  রিমা  ")
+        vm.completeSale(BillCurrency.EUR, "রিমা")
+        val bill = storage.observeCompletedBills().first().single()
+        assertEquals("রিমা", bill.customerName)
+        assertEquals(PaymentStatus.ON_CREDIT, bill.status)
+        assertEquals(BillCurrency.EUR, bill.currency)
+        assertEquals(BigDecimal("10.00"), bill.totalAmount)
+        assertEquals(0, bill.paidAmount.signum())
+        assertEquals(0, bill.changeAmount.signum())
+        assertFalse(vm.uiState.value.awaitingCreditName)
+    }
+
+    @Test
     fun `payment mode computes change and completes sale into storage`() = runTest {
         val storage = InMemoryBillStorage()
         val vm = CalculatorViewModel(storage = storage)
@@ -251,18 +318,22 @@ class CalculatorViewModelTest {
             val gatedStorage = object : BillStorage {
                 private val bills = MutableStateFlow<List<CompletedBill>>(emptyList())
                 override fun observeCompletedBills(): Flow<List<CompletedBill>> = bills
-                override fun observeSalesReport(startEpochMillis: Long, endEpochMillis: Long): Flow<SalesReport> =
-                    bills.map { SalesReportCalculator.buildReport(it, startEpochMillis, endEpochMillis) }
+                override fun observeSalesReport(startEpochMillis: Long, endEpochMillis: Long, currency: BillCurrency): Flow<SalesReport> =
+                    bills.map { SalesReportCalculator.buildReport(it, startEpochMillis, endEpochMillis, currency) }
                 override suspend fun saveCompletedSale(
                     items: List<BillItem>,
                     totalAmount: BigDecimal,
                     paidAmount: BigDecimal,
                     changeAmount: BigDecimal,
-                    status: PaymentStatus
+                    status: PaymentStatus,
+                    currency: BillCurrency,
+                    customerName: String?
                 ): Result<Long> {
                     saveCalls++
                     return gate.await()
                 }
+                override suspend fun updatePayment(bill: CompletedBill, paid: Boolean, name: String) = error("Unexpected history edit")
+                override suspend fun receiveCustomerPayment(dueBills: List<CompletedBill>, amount: BigDecimal) = error("Unexpected payment")
                 override suspend fun deleteCompletedBill(billId: Long): Result<Unit> = Result.success(Unit)
                 override suspend fun saveDraft(snapshot: DraftBillSnapshot) {}
                 override suspend fun loadDraft(): DraftBillSnapshot? = null
@@ -302,15 +373,19 @@ class CalculatorViewModelTest {
         val failingStorage = object : BillStorage {
             private val bills = MutableStateFlow<List<CompletedBill>>(emptyList())
             override fun observeCompletedBills(): Flow<List<CompletedBill>> = bills
-            override fun observeSalesReport(startEpochMillis: Long, endEpochMillis: Long): Flow<SalesReport> =
-                bills.map { SalesReportCalculator.buildReport(it, startEpochMillis, endEpochMillis) }
+            override fun observeSalesReport(startEpochMillis: Long, endEpochMillis: Long, currency: BillCurrency): Flow<SalesReport> =
+                bills.map { SalesReportCalculator.buildReport(it, startEpochMillis, endEpochMillis, currency) }
             override suspend fun saveCompletedSale(
                 items: List<BillItem>,
                 totalAmount: BigDecimal,
                 paidAmount: BigDecimal,
                 changeAmount: BigDecimal,
-                status: PaymentStatus
+                status: PaymentStatus,
+                currency: BillCurrency,
+                customerName: String?
             ): Result<Long> = if (shouldFail) Result.failure(IllegalStateException("Disk full")) else Result.success(42L)
+            override suspend fun updatePayment(bill: CompletedBill, paid: Boolean, name: String) = error("Unexpected history edit")
+            override suspend fun receiveCustomerPayment(dueBills: List<CompletedBill>, amount: BigDecimal) = error("Unexpected payment")
             override suspend fun deleteCompletedBill(billId: Long): Result<Unit> = Result.success(Unit)
             override suspend fun saveDraft(snapshot: DraftBillSnapshot) {}
             override suspend fun loadDraft(): DraftBillSnapshot? = null

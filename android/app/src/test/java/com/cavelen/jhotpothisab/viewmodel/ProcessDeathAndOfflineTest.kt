@@ -1,6 +1,7 @@
 package com.cavelen.jhotpothisab.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.local.AppPreferencesRepository
 import com.cavelen.jhotpothisab.data.repository.InMemoryBillStorage
 import com.cavelen.jhotpothisab.domain.calculator.KeypadAction
@@ -150,6 +151,7 @@ class ProcessDeathAndOfflineTest {
         val repo = object : AppPreferencesRepository {
             override val preferencesFlow: Flow<AppPreferences> = state.asStateFlow()
             override suspend fun setLanguage(language: AppLanguage) { state.value = state.value.copy(language = language) }
+            override suspend fun setCurrency(currency: BillCurrency) { state.value = state.value.copy(currency = currency) }
             override suspend fun setThemeMode(themeMode: ThemeMode) { state.value = state.value.copy(themeMode = themeMode) }
             override suspend fun setUpdateNotificationsEnabled(enabled: Boolean) {
                 state.value = state.value.copy(updateNotificationsEnabled = enabled)
@@ -160,6 +162,7 @@ class ProcessDeathAndOfflineTest {
             override suspend fun setPendingTopicUnsubscribe(pending: Boolean) {
                 state.value = state.value.copy(pendingTopicUnsubscribe = pending)
             }
+            override suspend fun setShopProfile(name: String, phone: String) {}
             override suspend fun setNotificationPermissionAsked(asked: Boolean) {
                 state.value = state.value.copy(notificationPermissionAsked = asked)
             }

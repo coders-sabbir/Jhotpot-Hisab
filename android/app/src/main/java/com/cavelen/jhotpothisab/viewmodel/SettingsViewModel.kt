@@ -2,6 +2,7 @@ package com.cavelen.jhotpothisab.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.local.AppPreferencesRepository
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.AppPreferences
@@ -40,10 +41,10 @@ class SettingsViewModel(
         topicManager = topicManager
     )
 
-    val preferences: StateFlow<AppPreferences> = preferencesDataStore.preferencesFlow.stateIn(
+    val preferences: StateFlow<AppPreferences?> = preferencesDataStore.preferencesFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = AppPreferences()
+        initialValue = null
     )
 
     private val _isSyncingNotificationPref = MutableStateFlow(false)
@@ -55,10 +56,20 @@ class SettingsViewModel(
     private val _notificationFeedback = MutableStateFlow<NotificationFeedbackType?>(null)
     val notificationFeedback: StateFlow<NotificationFeedbackType?> = _notificationFeedback.asStateFlow()
 
+    fun setShopProfile(name: String, phone: String) {
+        viewModelScope.launch {
+            preferencesDataStore.setShopProfile(name, phone)
+        }
+    }
+
     fun setLanguage(language: AppLanguage) {
         viewModelScope.launch {
             preferencesDataStore.setLanguage(language)
         }
+    }
+
+    fun setCurrency(currency: BillCurrency) {
+        viewModelScope.launch { preferencesDataStore.setCurrency(currency) }
     }
 
     fun setThemeMode(themeMode: ThemeMode) {

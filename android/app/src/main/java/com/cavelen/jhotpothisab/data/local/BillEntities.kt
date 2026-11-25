@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -7,6 +8,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import androidx.room.TypeConverter
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
 import com.cavelen.jhotpothisab.domain.model.UnitType
 import java.math.BigDecimal
@@ -22,7 +24,9 @@ data class BillEntity(
     val totalAmount: BigDecimal,
     val paidAmount: BigDecimal,
     val changeAmount: BigDecimal,
-    val paymentStatus: PaymentStatus
+    val paymentStatus: PaymentStatus,
+    @ColumnInfo(defaultValue = "'BDT'") val currency: BillCurrency = BillCurrency.BDT,
+    val customerName: String? = null
 )
 
 @Entity(
@@ -47,7 +51,8 @@ data class BillItemEntity(
     val unit: UnitType,
     val rate: BigDecimal,
     val rateDisplay: String,
-    val itemTotal: BigDecimal
+    val itemTotal: BigDecimal,
+    @ColumnInfo(defaultValue = "''") val productName: String = ""
 )
 
 data class BillWithItems(
@@ -67,7 +72,9 @@ data class DraftBillEntity(
     val rateInput: String,
     val unit: UnitType,
     val paidInput: String,
-    val mode: String
+    val mode: String,
+    val editingItemId: String? = null,
+    val editingProductName: String? = null
 )
 
 class HisabTypeConverters {

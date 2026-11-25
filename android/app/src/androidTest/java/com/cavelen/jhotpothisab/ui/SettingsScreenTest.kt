@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.ui
 
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.AppPreferences
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.ThemeMode
 import com.cavelen.jhotpothisab.ui.settings.SettingsScreen
 import com.cavelen.jhotpothisab.ui.theme.JhotpotHisabTheme
@@ -46,6 +48,7 @@ class SettingsScreenTest {
         preferences: AppPreferences,
         onSelectLanguage: (AppLanguage) -> Unit,
         onSelectThemeMode: (ThemeMode) -> Unit,
+        onSelectCurrency: (BillCurrency) -> Unit = {},
         onOpenAbout: () -> Unit = {},
         onBack: () -> Unit = {},
         lastSubscriptionFailed: Boolean = false,
@@ -68,6 +71,7 @@ class SettingsScreenTest {
         }
         key(preferences.language) {
             CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides checkNotNull(LocalActivityResultRegistryOwner.current),
                 LocalContext provides localizedContext,
                 LocalConfiguration provides localizedContext.resources.configuration,
                 LocalDensity provides Density(baseDensity.density, fontScale)
@@ -78,6 +82,7 @@ class SettingsScreenTest {
                             preferences = preferences,
                             onSelectLanguage = onSelectLanguage,
                             onSelectThemeMode = onSelectThemeMode,
+                            onSelectCurrency = onSelectCurrency,
                             onOpenAbout = onOpenAbout,
                             onBack = onBack,
                             lastSubscriptionFailed = lastSubscriptionFailed,
@@ -106,6 +111,7 @@ class SettingsScreenTest {
                 preferences = prefs,
                 onSelectLanguage = { prefs = prefs.copy(language = it) },
                 onSelectThemeMode = { prefs = prefs.copy(themeMode = it) },
+                onSelectCurrency = { prefs = prefs.copy(currency = it) },
                 onOpenAbout = { aboutOpened = true },
                 onBack = { backClicked = true }
             )
@@ -137,8 +143,12 @@ class SettingsScreenTest {
         assertEquals(ThemeMode.SYSTEM, prefs.themeMode)
         composeRule.onNodeWithTag("theme_system_button").assertIsSelected()
 
-        // Fixed currency display & About + Footer scrollable reachability
-        composeRule.onNodeWithTag("currency_value_text").assertIsDisplayed()
+        // Currency selection & About + Footer scrollable reachability
+        for (currency in listOf(BillCurrency.EUR, BillCurrency.USD, BillCurrency.CNY, BillCurrency.BDT)) {
+            composeRule.onNodeWithTag("currency_value_text").performScrollTo().performClick()
+            composeRule.onNodeWithTag("currency_option_${currency.name}").performClick()
+            composeRule.runOnIdle { assertEquals(currency, prefs.currency) }
+        }
         composeRule.onNodeWithTag("settings_about_card").performScrollTo().performClick()
         assertTrue(aboutOpened)
 

@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.ui
 
+import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
@@ -76,9 +77,13 @@ class MainActivityRegressionTest {
 
         composeRule.activityRule.scenario.recreate()
         waitForTag("settings_header_title")
-        composeRule.onNodeWithTag("update_notifications_switch").performScrollTo().performClick()
-        waitForTag("notification_rationale_dialog")
-        composeRule.onNodeWithTag("notification_rationale_later").performClick()
+        val notificationSwitch = composeRule.onNodeWithTag("update_notifications_switch").performScrollTo()
+        notificationSwitch.assertIsDisplayed()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationSwitch.performClick()
+            waitForTag("notification_rationale_dialog")
+            composeRule.onNodeWithTag("notification_rationale_later").performClick()
+        }
 
         composeRule.onNodeWithTag("settings_back_button").performClick()
         waitForTag("settings_button")

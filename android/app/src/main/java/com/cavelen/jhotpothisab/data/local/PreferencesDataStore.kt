@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.AppPreferences
 import com.cavelen.jhotpothisab.domain.model.ThemeMode
@@ -18,11 +19,13 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 interface AppPreferencesRepository {
     val preferencesFlow: Flow<AppPreferences>
     suspend fun setLanguage(language: AppLanguage)
+    suspend fun setCurrency(currency: BillCurrency)
     suspend fun setThemeMode(themeMode: ThemeMode)
     suspend fun setUpdateNotificationsEnabled(enabled: Boolean)
     suspend fun setFcmTopicSubscribed(subscribed: Boolean)
     suspend fun setPendingTopicUnsubscribe(pending: Boolean)
     suspend fun setNotificationPermissionAsked(asked: Boolean)
+    suspend fun setShopProfile(name: String, phone: String)
 }
 
 class PreferencesDataStore(private val context: Context) : AppPreferencesRepository {
@@ -35,6 +38,8 @@ class PreferencesDataStore(private val context: Context) : AppPreferencesReposit
         val FCM_TOPIC_SUBSCRIBED = booleanPreferencesKey("fcm_topic_subscribed")
         val PENDING_TOPIC_UNSUBSCRIBE = booleanPreferencesKey("pending_topic_unsubscribe")
         val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
+        val SHOP_NAME = stringPreferencesKey("shop_name")
+        val SHOP_PHONE = stringPreferencesKey("shop_phone")
     }
 
     override val preferencesFlow: Flow<AppPreferences> = context.dataStore.data.map { prefs ->
@@ -53,11 +58,13 @@ class PreferencesDataStore(private val context: Context) : AppPreferencesReposit
         AppPreferences(
             language = language,
             themeMode = themeMode,
-            currencyCode = prefs[Keys.CURRENCY] ?: "BDT",
+            currency = BillCurrency.entries.firstOrNull { it.name == prefs[Keys.CURRENCY] } ?: BillCurrency.BDT,
             updateNotificationsEnabled = desiredNotifications,
             fcmTopicSubscribed = prefs[Keys.FCM_TOPIC_SUBSCRIBED] ?: false,
             pendingTopicUnsubscribe = prefs[Keys.PENDING_TOPIC_UNSUBSCRIBE] ?: false,
-            notificationPermissionAsked = prefs[Keys.NOTIFICATION_PERMISSION_ASKED] ?: false
+            notificationPermissionAsked = prefs[Keys.NOTIFICATION_PERMISSION_ASKED] ?: false,
+            shopName = prefs[Keys.SHOP_NAME].orEmpty(),
+            shopPhone = prefs[Keys.SHOP_PHONE].orEmpty()
         )
     }
 
@@ -65,6 +72,10 @@ class PreferencesDataStore(private val context: Context) : AppPreferencesReposit
         context.dataStore.edit { prefs ->
             prefs[Keys.LANGUAGE] = language.code
         }
+    }
+
+    override suspend fun setCurrency(currency: BillCurrency) {
+        context.dataStore.edit { it[Keys.CURRENCY] = currency.name }
     }
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
@@ -89,6 +100,15 @@ class PreferencesDataStore(private val context: Context) : AppPreferencesReposit
     override suspend fun setPendingTopicUnsubscribe(pending: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[Keys.PENDING_TOPIC_UNSUBSCRIBE] = pending
+        }
+    }
+
+    override suspend fun setShopProfile(name: String, phone: String) {
+        context.dataStore.edit { prefs ->
+            val cleanName = name.trim().replace(Regex("\\s+"), " ")
+            val cleanPhone = phone.trim()
+            if (cleanName.isEmpty()) prefs.remove(Keys.SHOP_NAME) else prefs[Keys.SHOP_NAME] = cleanName
+            if (cleanPhone.isEmpty()) prefs.remove(Keys.SHOP_PHONE) else prefs[Keys.SHOP_PHONE] = cleanPhone
         }
     }
 

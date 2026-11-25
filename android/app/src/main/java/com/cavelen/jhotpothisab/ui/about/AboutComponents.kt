@@ -64,6 +64,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cavelen.jhotpothisab.R
+import com.cavelen.jhotpothisab.ui.components.LocalBillCurrency
+import com.cavelen.jhotpothisab.ui.components.displayLabel
 import com.cavelen.jhotpothisab.ui.theme.JhotpotDimens
 import com.cavelen.jhotpothisab.ui.theme.JhotpotShapes
 import com.cavelen.jhotpothisab.ui.theme.jhotpotColors
@@ -519,7 +521,7 @@ fun AppInformationCard(
                 palette = palette,
                 trailingContent = {
                     Text(
-                        text = stringResource(R.string.about_currency_value),
+                        text = LocalBillCurrency.current.displayLabel(),
                         color = palette.primaryText,
                         fontSize = if (compact) 12.5.sp else 13.5.sp,
                         fontWeight = FontWeight.Medium,

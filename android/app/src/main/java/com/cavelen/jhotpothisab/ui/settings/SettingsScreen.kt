@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -52,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cavelen.jhotpothisab.R
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.AppPreferences
 import com.cavelen.jhotpothisab.domain.model.ThemeMode
@@ -66,6 +69,7 @@ fun SettingsScreen(
     onSelectThemeMode: (ThemeMode) -> Unit,
     onOpenAbout: () -> Unit,
     onBack: () -> Unit,
+    onSelectCurrency: (BillCurrency) -> Unit,
     isSyncingNotificationPref: Boolean = false,
     lastSubscriptionFailed: Boolean = false,
     notificationFeedback: NotificationFeedbackType? = null,
@@ -79,7 +83,8 @@ fun SettingsScreen(
     onNotificationPermissionDenied: () -> Unit = {},
     onConsumeNotificationFeedback: () -> Unit = {},
     onRequestPermissionSystemPrompt: (() -> Unit)? = null,
-    onOpenSystemNotificationSettings: (() -> Unit)? = null
+    onOpenSystemNotificationSettings: (() -> Unit)? = null,
+    onSaveShopProfile: (name: String, phone: String) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -102,6 +107,10 @@ fun SettingsScreen(
         )
     }
     var showPermissionRationaleDialog by remember { mutableStateOf(false) }
+    var showNotificationDiagnostics by remember { mutableStateOf(false) }
+    if (showNotificationDiagnostics) {
+        NotificationDiagnosticsDialog(preferences.language) { showNotificationDiagnostics = false }
+    }
 
     val refreshSystemNotificationState: () -> Boolean = {
         val enabledNow = systemNotificationsEnabledOverride
@@ -471,13 +480,21 @@ fun SettingsScreen(
                             }
                         }
 
-                        // 3. Currency Informational Card (fixed BDT, no fake dropdown)
-                        CurrencyInfoCard(
+                        CurrencySelectionCard(
                             title = stringResource(R.string.currency_label),
                             subtitle = stringResource(R.string.currency_subtitle),
-                            currencyValue = stringResource(R.string.currency_value),
+                            currency = preferences.currency,
+                            onSelectCurrency = onSelectCurrency,
                             palette = palette,
                             compact = compact
+                        )
+
+                        ShopProfileCard(
+                            shopName = preferences.shopName,
+                            shopPhone = preferences.shopPhone,
+                            palette = palette,
+                            compact = compact,
+                            onSave = onSaveShopProfile
                         )
 
                         // 4. Update Notifications Card (Opt-in FCM)
@@ -499,6 +516,13 @@ fun SettingsScreen(
                             },
                             onOpenSystemSettings = openSystemSettingsAction
                         )
+
+                        if (preferences.updateNotificationsEnabled) {
+                            TextButton(onClick = { showNotificationDiagnostics = true },
+                                modifier = Modifier.testTag("notification_diagnostics")) {
+                                Text(stringResource(R.string.notification_diagnostics))
+                            }
+                        }
 
                         // 5. About App Card
                         AboutAppCard(

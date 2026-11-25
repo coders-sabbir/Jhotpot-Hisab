@@ -51,6 +51,8 @@ fun UnitSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val colors = JhotpotTheme.colors
+    // Resolve labels in the screen's app language before entering the popup.
+    val unitLabels = UnitType.entries.associateWith { stringResource(it.labelRes()) }
 
     Column(modifier = modifier) {
         Text(
@@ -81,7 +83,7 @@ fun UnitSelector(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(selectedUnit.labelRes()),
+                        text = unitLabels.getValue(selectedUnit),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primaryText,
@@ -105,12 +107,12 @@ fun UnitSelector(
                 onDismissRequest = { expanded = false },
                 modifier = Modifier.background(colors.cardSurface)
             ) {
-                UnitType.entries.forEach { entry ->
+                unitLabels.forEach { (entry, label) ->
                     val isSelected = entry == selectedUnit
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = stringResource(entry.labelRes()),
+                                text = label,
                                 color = if (isSelected) colors.highlightText else colors.primaryText,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )

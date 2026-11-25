@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.ui
 
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import com.cavelen.jhotpothisab.domain.history.DateRangeUtils
@@ -100,6 +102,7 @@ class SalesHistoryScreenTest {
             )
 
             CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides checkNotNull(LocalActivityResultRegistryOwner.current),
                 LocalContext provides bnContext,
                 LocalConfiguration provides bnConfig
             ) {
@@ -122,6 +125,7 @@ class SalesHistoryScreenTest {
                             anchor = it.atDay(1)
                         },
                         onSelectBill = { selectedId = it },
+                        onUpdatePayment = { _, _, _ -> false },
                         onDeleteBill = { id ->
                             deletedBillId = id
                             bills = bills.filterNot { it.id == id }
@@ -151,10 +155,9 @@ class SalesHistoryScreenTest {
         composeRule.onNodeWithTag("bill_detail_sheet").assertIsDisplayed()
 
         // Trigger delete from detail sheet and confirm
-        composeRule.onNodeWithTag("detail_delete_bill_button").performClick()
+        composeRule.onNodeWithTag("detail_delete_bill_button").performScrollTo().assertIsDisplayed().performClick()
         composeRule.onNodeWithText("নিশ্চিত করুন").performClick()
         assertEquals(1L, deletedBillId)
-        assertTrue(true)
     }
 
     @Test
@@ -177,6 +180,7 @@ class SalesHistoryScreenTest {
                 report = SalesReportCalculator.buildReport(emptyList(), range.startEpochMillis, range.endEpochMillis)
             )
             CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides checkNotNull(LocalActivityResultRegistryOwner.current),
                 LocalContext provides enContext,
                 LocalConfiguration provides enConfig,
                 LocalDensity provides Density(density = 2.0f, fontScale = 1.4f)
@@ -190,6 +194,7 @@ class SalesHistoryScreenTest {
                         onSelectWeek = {},
                         onSelectMonth = {},
                         onSelectBill = {},
+                        onUpdatePayment = { _, _, _ -> false },
                         onDeleteBill = {},
                         onConsumeDeletedEvent = {},
                         onBack = {}

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cavelen.jhotpothisab.R
+import com.cavelen.jhotpothisab.ui.components.LocalBillCurrency
 import com.cavelen.jhotpothisab.domain.calculator.HisabCalculator
 import com.cavelen.jhotpothisab.domain.model.PaymentEvaluation
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
@@ -81,7 +82,7 @@ fun PaymentSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.customer_paid),
+                        text = stringResource(R.string.customer_paid, LocalBillCurrency.current.symbol),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.secondaryText,
                         maxLines = 1,
@@ -89,7 +90,7 @@ fun PaymentSection(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "৳${paidInput.ifEmpty { "0" }}",
+                        text = "${LocalBillCurrency.current.symbol}${paidInput.ifEmpty { "0" }}",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (paidInput.isEmpty()) colors.secondaryText else colors.primaryText,
@@ -126,7 +127,7 @@ fun PaymentSection(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "৳$note",
+                        text = "${LocalBillCurrency.current.symbol}$note",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primaryText,
@@ -205,7 +206,7 @@ fun PaymentSection(
                                 color = colors.secondaryText
                             )
                         }
-                        PaymentStatus.INSUFFICIENT -> {
+                        PaymentStatus.INSUFFICIENT, PaymentStatus.ON_CREDIT -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(JhotpotDimens.SpaceSm),
@@ -224,7 +225,7 @@ fun PaymentSection(
                                 )
                             }
                             Text(
-                                text = HisabCalculator.formatCurrency(evaluation.remainingDue),
+                                text = HisabCalculator.formatCurrency(evaluation.remainingDue, LocalBillCurrency.current),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.errorColor,
@@ -244,7 +245,7 @@ fun PaymentSection(
                                     modifier = Modifier.size(JhotpotDimens.IconMedium)
                                 )
                                 Text(
-                                    text = stringResource(R.string.fully_paid_exact),
+                                    text = stringResource(R.string.fully_paid_exact, LocalBillCurrency.current.symbol),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = colors.successColor,
                                     modifier = Modifier.testTag("exact_paid_text")
@@ -270,7 +271,7 @@ fun PaymentSection(
                                 )
                             }
                             Text(
-                                text = HisabCalculator.formatCurrency(evaluation.changeAmount),
+                                text = HisabCalculator.formatCurrency(evaluation.changeAmount, LocalBillCurrency.current),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.successColor,

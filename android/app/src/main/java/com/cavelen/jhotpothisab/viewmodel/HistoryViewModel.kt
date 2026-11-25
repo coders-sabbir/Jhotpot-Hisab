@@ -2,19 +2,22 @@ package com.cavelen.jhotpothisab.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.repository.BillStorage
-import com.cavelen.jhotpothisab.domain.history.DateRange
 import com.cavelen.jhotpothisab.domain.history.DateRangeUtils
 import com.cavelen.jhotpothisab.domain.history.SalesReport
 import com.cavelen.jhotpothisab.domain.history.SalesReportPeriod
 import com.cavelen.jhotpothisab.domain.model.CompletedBill
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -47,7 +50,8 @@ data class HistoryUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModel(
     private val storage: BillStorage,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    selectedCurrency: Flow<BillCurrency> = flowOf(BillCurrency.BDT)
 ) : ViewModel() {
 
     private val _selectedPeriod = MutableStateFlow(SalesReportPeriod.DAILY)
@@ -66,24 +70,29 @@ class HistoryViewModel(
         Triple(period, normalized, range)
     }
 
-    private val reportFlow = periodAndRange.flatMapLatest { (_, _, range: DateRange) ->
-        storage.observeSalesReport(range.startEpochMillis, range.endEpochMillis)
+    private val reportFlow = combine(periodAndRange, selectedCurrency) { selection, currency ->
+        selection to currency
+    }.flatMapLatest { (selection, currency) ->
+        val (period, anchor, range) = selection
+        storage.observeSalesReport(range.startEpochMillis, range.endEpochMillis, currency).map { report ->
+            HistoryUiState(
+                selectedPeriod = period,
+                anchorDate = anchor,
+                todayDate = LocalDate.now(clock),
+                zoneId = clock.zone,
+                report = report
+            )
+        }
     }
 
     val uiState: StateFlow<HistoryUiState> = combine(
-        periodAndRange,
         reportFlow,
         selectedBillId,
         errorOccurred,
         billDeletedEvent
-    ) { (period, anchor, _), report, selectedId, hasError, deletedFlag ->
-        HistoryUiState(
-            selectedPeriod = period,
-            anchorDate = anchor,
-            todayDate = LocalDate.now(clock),
-            zoneId = clock.zone,
-            report = report,
-            selectedBill = report.bills.firstOrNull { it.id == selectedId },
+    ) { state, selectedId, hasError, deletedFlag ->
+        state.copy(
+            selectedBill = state.report.bills.firstOrNull { it.id == selectedId },
             errorOccurred = hasError,
             billDeletedEvent = deletedFlag
         )
@@ -134,6 +143,9 @@ class HistoryViewModel(
     fun selectBill(billId: Long?) {
         selectedBillId.value = billId
     }
+
+    suspend fun updatePayment(bill: CompletedBill, paid: Boolean, name: String): Boolean =
+        storage.updatePayment(bill, paid, name)
 
     fun deleteBill(billId: Long) {
         viewModelScope.launch {

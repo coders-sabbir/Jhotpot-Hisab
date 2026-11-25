@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.notifications
 
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.data.local.AppPreferencesRepository
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.AppPreferences
@@ -48,6 +49,7 @@ class NotificationPreferenceCoordinatorTest {
             state.value = state.value.copy(language = language)
         }
 
+        override suspend fun setCurrency(currency: BillCurrency) { state.value = state.value.copy(currency = currency) }
         override suspend fun setThemeMode(themeMode: ThemeMode) {
             state.value = state.value.copy(themeMode = themeMode)
         }
@@ -63,6 +65,8 @@ class NotificationPreferenceCoordinatorTest {
         override suspend fun setPendingTopicUnsubscribe(pending: Boolean) {
             state.value = state.value.copy(pendingTopicUnsubscribe = pending)
         }
+
+        override suspend fun setShopProfile(name: String, phone: String) {}
 
         override suspend fun setNotificationPermissionAsked(asked: Boolean) {
             state.value = state.value.copy(notificationPermissionAsked = asked)

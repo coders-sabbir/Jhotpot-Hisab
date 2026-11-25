@@ -13,6 +13,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,7 +72,7 @@ class AboutScreenTest {
         composeRule.onNodeWithText("দ্রুত হিসাব").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("বিল তৈরি").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("বিক্রির রিপোর্ট").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("অফলাইন ব্যবহার").performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithText("অফলাইন ব্যবহার").onFirst().performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("আরও অ্যাপস দেখুন").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Cavelen Software Ltd.-এর আরও অ্যাপস দেখুন").performScrollTo().assertIsDisplayed()

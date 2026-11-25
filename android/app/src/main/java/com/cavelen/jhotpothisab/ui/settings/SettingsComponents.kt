@@ -37,6 +37,9 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +53,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +74,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cavelen.jhotpothisab.R
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
+import com.cavelen.jhotpothisab.ui.components.displayLabel
 import com.cavelen.jhotpothisab.ui.theme.JhotpotDimens
 import com.cavelen.jhotpothisab.ui.theme.JhotpotShapes
 import com.cavelen.jhotpothisab.ui.theme.JhotpotTheme
@@ -504,14 +511,18 @@ fun ThemeOption(
 }
 
 @Composable
-fun CurrencyInfoCard(
+fun CurrencySelectionCard(
     title: String,
     subtitle: String,
-    currencyValue: String,
+    currency: BillCurrency,
+    onSelectCurrency: (BillCurrency) -> Unit,
     palette: SettingsPalette,
     compact: Boolean,
     modifier: Modifier = Modifier
 ) {
+    var expanded by remember { mutableStateOf(false) }
+    val labels = BillCurrency.entries.associateWith { it.displayLabel() }
+
     SettingsSectionCard(
         palette = palette,
         compact = compact,
@@ -524,22 +535,42 @@ fun CurrencyInfoCard(
             palette = palette,
             compact = compact
         )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = JhotpotShapes.Input,
-            color = palette.secondarySurface,
-            border = BorderStroke(JhotpotDimens.BorderWidth, palette.border)
-        ) {
-            Text(
-                text = currencyValue,
-                color = palette.primaryText,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-                    .testTag("currency_value_text")
-            )
+        Box {
+            Surface(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth().testTag("currency_value_text"),
+                shape = JhotpotShapes.Input,
+                color = palette.secondarySurface,
+                border = BorderStroke(JhotpotDimens.BorderWidth, palette.border)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = labels.getValue(currency),
+                        color = palette.primaryText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = palette.secondaryText)
+                }
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                labels.forEach { (option, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            expanded = false
+                            onSelectCurrency(option)
+                        },
+                        modifier = Modifier
+                            .testTag("currency_option_${option.name}")
+                            .semantics { selected = option == currency }
+                    )
+                }
+            }
         }
     }
 }

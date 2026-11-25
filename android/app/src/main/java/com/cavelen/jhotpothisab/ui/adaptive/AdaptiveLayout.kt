@@ -5,7 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.produceState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -150,8 +151,8 @@ fun rememberFoldablePosture(): State<FoldablePosture> {
     val density = LocalDensity.current
     val activity = remember(context) { context.findActivity() }
 
-    return produceState(initialValue = FoldablePosture(), key1 = activity, key2 = density) {
-        if (activity == null) return@produceState
+    val postures = remember(activity, density) {
+        if (activity == null) return@remember flowOf(FoldablePosture())
         WindowInfoTracker.getOrCreate(activity)
             .windowLayoutInfo(activity)
             .map { info ->
@@ -174,8 +175,8 @@ fun rememberFoldablePosture(): State<FoldablePosture> {
                     }
                 }
             }
-            .collect { value = it }
     }
+    return postures.collectAsStateWithLifecycle(initialValue = FoldablePosture())
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

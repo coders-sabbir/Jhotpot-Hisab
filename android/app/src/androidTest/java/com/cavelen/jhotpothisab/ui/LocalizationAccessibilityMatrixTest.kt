@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cavelen.jhotpothisab.data.repository.InMemoryBillStorage
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
 import com.cavelen.jhotpothisab.domain.model.ThemeMode
 import com.cavelen.jhotpothisab.ui.adaptive.FoldablePosture
@@ -73,11 +76,14 @@ class LocalizationAccessibilityMatrixTest {
                         onAddButtonPressed = viewModel::onAddButtonPressed,
                         onCompleteSaleOrFocusPayment = viewModel::completeSaleOrFocusPayment,
                         onEditItem = viewModel::startEditItem,
+                        onProductNameChange = viewModel::setEditingProductName,
                         onCancelEdit = viewModel::cancelEdit,
                         onDeleteItem = viewModel::deleteItem,
                         onClearAllItems = viewModel::clearAllItems,
                         onResetBill = viewModel::resetNewBill,
                         onConsumeSaleSaved = viewModel::consumeSaleSavedEvent,
+                        onSaveCredit = { name -> viewModel.completeSale(BillCurrency.BDT, name) },
+                        onDismissCredit = viewModel::dismissCreditForm,
                         onOpenHistory = {},
                         onOpenSettings = {}
                     )
@@ -117,6 +123,7 @@ class LocalizationAccessibilityMatrixTest {
         composeRule.onNodeWithTag("key_5").performClick()
         composeRule.onNodeWithTag("key_0").performClick()
         composeRule.onNodeWithTag("key_enter").performClick()
+        composeRule.onNodeWithTag("bill_items_list").performScrollToNode(hasTestTag("bill_items_count"))
         composeRule.onNodeWithTag("bill_items_count").assertIsDisplayed()
     }
 

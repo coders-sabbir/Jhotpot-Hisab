@@ -17,21 +17,33 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cavelen.jhotpothisab.data.repository.InMemoryBillStorage
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.AppLanguage
+import com.cavelen.jhotpothisab.domain.model.PaymentStatus
 import com.cavelen.jhotpothisab.domain.model.ThemeMode
 import com.cavelen.jhotpothisab.ui.calculator.CalculatorScreen
 import com.cavelen.jhotpothisab.ui.theme.JhotpotHisabTheme
 import com.cavelen.jhotpothisab.viewmodel.CalculatorViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,11 +88,14 @@ class CalculatorScreenTest {
                             onAddButtonPressed = viewModel::onAddButtonPressed,
                             onCompleteSaleOrFocusPayment = viewModel::completeSaleOrFocusPayment,
                             onEditItem = viewModel::startEditItem,
+                            onProductNameChange = viewModel::setEditingProductName,
                             onCancelEdit = viewModel::cancelEdit,
                             onDeleteItem = viewModel::deleteItem,
                             onClearAllItems = viewModel::clearAllItems,
                             onResetBill = viewModel::resetNewBill,
                             onConsumeSaleSaved = viewModel::consumeSaleSavedEvent,
+                            onSaveCredit = { name -> viewModel.completeSale(BillCurrency.BDT, name) },
+                            onDismissCredit = viewModel::dismissCreditForm,
                             onOpenHistory = {},
                             onOpenSettings = {}
                         )
@@ -124,18 +139,22 @@ class CalculatorScreenTest {
         // Step 2: 60 -> Add to List button adds item ৳150
         composeRule.onNodeWithTag("key_6").performClick()
         composeRule.onNodeWithTag("key_0").performClick()
-        composeRule.onNodeWithTag("current_item_price").assertIsDisplayed()
+        val list = composeRule.onNodeWithTag("bill_items_list")
+        list.performScrollToNode(hasTestTag("add_to_list_button"))
+        composeRule.onNodeWithTag("current_item_price", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag("add_to_list_button").performClick()
 
+        list.performScrollToNode(hasText("Item #1"))
         composeRule.onNodeWithText("Item #1").assertIsDisplayed()
         composeRule.onNodeWithText("2.5 kg × ৳60").assertIsDisplayed()
 
         // Tap Paid box inside Summary Card and calculate change
+        list.performScrollToNode(hasTestTag("summary_paid_box"))
         composeRule.onNodeWithTag("summary_paid_box").performClick()
         composeRule.onNodeWithTag("key_2").performClick()
         composeRule.onNodeWithTag("key_0").performClick()
         composeRule.onNodeWithTag("key_0").performClick()
-        composeRule.onNodeWithTag("change_amount_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("change_amount_text", useUnmergedTree = true).assertIsDisplayed()
 
         // Immediate Bangla localization & pcs decimal lock
         composeRule.runOnIdle { language = AppLanguage.BANGLA }
@@ -148,6 +167,41 @@ class CalculatorScreenTest {
         composeRule.onNodeWithText("ml").assertDoesNotExist()
         composeRule.onNodeWithText("পিস").performClick()
         composeRule.onNodeWithTag("key_dot").assertIsNotEnabled()
+    }
+
+    @Test
+    fun namedItemCanBeEditedWithTextKeyboardAndSoldOnCredit() {
+        val storage = InMemoryBillStorage()
+        val viewModel = CalculatorViewModel(storage)
+        composeRule.setContent {
+            ResponsiveCalculatorHarness(viewModel, AppLanguage.ENGLISH, 393.dp, 851.dp)
+        }
+        for (key in listOf("1", "enter", "5", "enter")) {
+            composeRule.onNodeWithTag("key_$key").performClick()
+        }
+        val items = composeRule.onNodeWithTag("bill_items_list")
+        items.performScrollToNode(hasTestTag("item_menu_0"))
+        composeRule.onNodeWithTag("item_menu_0").performClick()
+        composeRule.onNodeWithTag("edit_item_0").performClick()
+        items.performScrollToNode(hasTestTag("edit_product_name"))
+        composeRule.onNodeWithTag("edit_product_name").performClick()
+        composeRule.onNodeWithTag("product_name_input").performTextInput("ডিম")
+        composeRule.onNodeWithTag("product_name_input").performImeAction()
+        items.performScrollToNode(hasTestTag("add_to_list_button"))
+        composeRule.onNodeWithTag("add_to_list_button").performClick()
+        items.performScrollToNode(hasTestTag("summary_paid_box"))
+        composeRule.onNodeWithTag("summary_paid_box").performClick()
+        repeat(2) { composeRule.onNodeWithTag("key_0").performClick() }
+        composeRule.onNodeWithTag("key_enter").performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("রিমা")
+        composeRule.onNode(hasText("Save on credit") and hasAnyAncestor(isDialog())).performClick()
+        composeRule.runOnIdle {
+            val bill = runBlocking { storage.observeCompletedBills().first() }.single()
+            assertEquals(PaymentStatus.ON_CREDIT, bill.status)
+            assertEquals("রিমা", bill.customerName)
+            assertEquals("ডিম", bill.items.single().productName)
+            assertEquals(0, bill.paidAmount.signum())
+        }
     }
 
     @Test
@@ -218,7 +272,7 @@ class CalculatorScreenTest {
         composeRule.onNodeWithTag("total_bill_text").assertIsDisplayed()
 
         composeRule.onNodeWithTag("summary_paid_box").performClick()
-        composeRule.onNodeWithTag("paid_amount_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("paid_amount_text", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

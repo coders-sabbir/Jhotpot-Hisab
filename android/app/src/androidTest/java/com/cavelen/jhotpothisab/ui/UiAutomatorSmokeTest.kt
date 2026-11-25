@@ -50,12 +50,10 @@ class UiAutomatorSmokeTest {
         try {
             // Exercise orientation change (portrait -> landscape -> natural).
             device.setOrientationLeft()
-            device.waitForIdle(3_000L)
-            assertNotNull(device.findObject(By.pkg(APP_PACKAGE)))
+            assertTrue(device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS))
 
             device.setOrientationNatural()
-            device.waitForIdle(3_000L)
-            assertNotNull(device.findObject(By.pkg(APP_PACKAGE)))
+            assertTrue(device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS))
 
             // Press Home and bring task back to verify warm lifecycle restoration without crash.
             device.pressHome()
@@ -66,8 +64,8 @@ class UiAutomatorSmokeTest {
             val resumed = device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS)
             assertTrue("Expected $APP_PACKAGE to resume cleanly", resumed)
         } finally {
-            device.unfreezeRotation()
             device.setOrientationNatural()
+            device.unfreezeRotation()
         }
     }
 }

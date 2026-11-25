@@ -1,5 +1,6 @@
 package com.cavelen.jhotpothisab.domain.calculator
 
+import com.cavelen.jhotpothisab.domain.model.BillCurrency
 import com.cavelen.jhotpothisab.domain.model.BillItem
 import com.cavelen.jhotpothisab.domain.model.PaymentEvaluation
 import com.cavelen.jhotpothisab.domain.model.PaymentStatus
@@ -223,7 +224,7 @@ object HisabCalculator {
         }
     }
 
-    fun formatCurrency(amount: BigDecimal): String {
+    fun formatCurrency(amount: BigDecimal, currency: BillCurrency = BillCurrency.BDT): String {
         val scaled = amount.setScale(2, RoundingMode.HALF_UP)
         val hasCents = scaled.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) != 0
         val formatter = if (hasCents) {
@@ -232,7 +233,7 @@ object HisabCalculator {
             INTEGER_CURRENCY_FORMAT.get() ?: DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US))
         }
         val absFormatted = formatter.format(scaled.abs())
-        return if (scaled < BigDecimal.ZERO) "-৳$absFormatted" else "৳$absFormatted"
+        return if (scaled < BigDecimal.ZERO) "-${currency.symbol}$absFormatted" else "${currency.symbol}$absFormatted"
     }
 
     private fun parseBigDecimalStrict(value: String): BigDecimal? {
