@@ -2,6 +2,31 @@
 
 What changed in each version of Jhotpot Hisab. The APK for each version is attached to its GitHub Release.
 
+## v3 — 1.0.3 (2026-11-26)
+
+Credit sales, customer ledger, PDF documents and sharing.
+
+### New
+- Credit sales (বাকি): if the customer pays 0 or less than the bill, the rest is saved on credit under the customer's name. Saved names are suggested while typing, with each customer's current due
+- Customer ledger (বাকির খাতা): who owes how much, customer search, receive payments (oldest bills are paid first), due statement PDF
+- Edit the paid amount of a saved bill from History
+- PDF documents on A4 in Bangla or English: daily, weekly and monthly sales reports, credit sales reports and customer bills
+- Share summary and Copy summary: a short plain-text bill summary
+- Shop details (name and phone) in Settings, printed on bills, reports and summaries
+- Currency choice: Bangladeshi Taka, US Dollar, Euro or Chinese Yuan
+- Product name field, with an icon shown for common products
+- Settings, "Check notifications": show a test notification and copy the Firebase token
+
+### Changed
+- Keypad rebuilt; on wide screens C, ⌫ and . sit beside the digits
+- The splash screen opens in the saved language
+- Both languages are always included, also in Play Store installs
+- Database version 5; existing bills are kept (migration 4 → 5)
+
+### Tests
+- New tests for credit sales, the customer ledger, bill summaries, PDFs, product icons, notifications and splash language
+- Espresso 3.7.0
+
 ## v2 — 1.0.1 (2026-11-23)
 
 Bug fixes and tests.

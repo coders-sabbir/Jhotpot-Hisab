@@ -10,6 +10,7 @@ Offline Android calculator and billing app for small shops in Bangladesh. Built 
 
 | | Version | Tag | Main changes |
 |---|---|---|---|
+| v3 | 1.0.3 | `v1.0.3` | Credit sales and customer ledger, PDF reports and bills, share summary, shop details, currency choice |
 | v2 | 1.0.1 | `v1.0.1` | Settings and keypad fixes, regression tests, emulator tests in CI |
 | v1 | 1.0.0 | `v1.0.0` | First release: calculator, payment, offline history, sales summaries, Bangla/English, themes |
 
