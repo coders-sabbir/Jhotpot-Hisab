@@ -2,6 +2,11 @@
 
 What changed in each version of Jhotpot Hisab. The APK for each version is attached to its GitHub Release.
 
+## v4 — 1.0.4 (2026-11-27)
+
+### Removed
+- Settings: the "Check notifications" button. It was only for testing. App update notifications work as before.
+
 ## v3 — 1.0.3 (2026-11-26)
 
 Credit sales, customer ledger, PDF documents and sharing.

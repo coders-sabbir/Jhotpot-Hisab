@@ -4,12 +4,18 @@ Offline Android calculator and billing app for small shops in Bangladesh. Built 
 
 - App source: [`android/`](android/) (full feature list in [android/README.md](android/README.md))
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md)
-- APK downloads: **Releases**
+
+## Download
+
+**[⬇ Download the latest APK](https://github.com/coders-sabbir/Jhotpot-Hisab/releases/latest/download/JhotpotHisab.apk)** (Android 8.0 or newer)
+
+This link always gives the newest version. Older versions are on the [Releases](https://github.com/coders-sabbir/Jhotpot-Hisab/releases) page.
 
 ## Versions
 
 | | Version | Tag | Main changes |
 |---|---|---|---|
+| v4 | 1.0.4 | `v1.0.4` | Removed the "Check notifications" test button from Settings |
 | v3 | 1.0.3 | `v1.0.3` | Credit sales and customer ledger, PDF reports and bills, share summary, shop details, currency choice |
 | v2 | 1.0.1 | `v1.0.1` | Settings and keypad fixes, regression tests, emulator tests in CI |
 | v1 | 1.0.0 | `v1.0.0` | First release: calculator, payment, offline history, sales summaries, Bangla/English, themes |
