@@ -30,8 +30,6 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -107,10 +105,6 @@ fun SettingsScreen(
         )
     }
     var showPermissionRationaleDialog by remember { mutableStateOf(false) }
-    var showNotificationDiagnostics by remember { mutableStateOf(false) }
-    if (showNotificationDiagnostics) {
-        NotificationDiagnosticsDialog(preferences.language) { showNotificationDiagnostics = false }
-    }
 
     val refreshSystemNotificationState: () -> Boolean = {
         val enabledNow = systemNotificationsEnabledOverride
@@ -516,13 +510,6 @@ fun SettingsScreen(
                             },
                             onOpenSystemSettings = openSystemSettingsAction
                         )
-
-                        if (preferences.updateNotificationsEnabled) {
-                            TextButton(onClick = { showNotificationDiagnostics = true },
-                                modifier = Modifier.testTag("notification_diagnostics")) {
-                                Text(stringResource(R.string.notification_diagnostics))
-                            }
-                        }
 
                         // 5. About App Card
                         AboutAppCard(

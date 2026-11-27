@@ -246,6 +246,27 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun updateNotifications_whenOnShowsNoTestingButton() {
+        composeRule.setContent {
+            SettingsHarness(
+                preferences = AppPreferences(
+                    language = AppLanguage.ENGLISH,
+                    themeMode = ThemeMode.DARK,
+                    updateNotificationsEnabled = true,
+                    fcmTopicSubscribed = true
+                ),
+                onSelectLanguage = {},
+                onSelectThemeMode = {},
+                systemNotificationsEnabledOverride = true,
+                requiresRuntimePermissionOverride = false
+            )
+        }
+
+        composeRule.onNodeWithTag("notification_diagnostics").assertDoesNotExist()
+        composeRule.onNodeWithText("Check notifications").assertDoesNotExist()
+    }
+
+    @Test
     fun updateNotifications_whenSubscriptionFailsShowsRetryButton() {
         val prefs = AppPreferences(
             language = AppLanguage.BANGLA,
