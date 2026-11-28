@@ -30,3 +30,9 @@ gradle assembleDebug
 ```
 
 Needs Gradle 8.10.2 and JDK 17 or newer. The APK is written to `android/app/build/outputs/apk/debug/`.
+
+## License
+
+Copyright © 2026 Cavelen Software Ltd. All rights reserved.
+
+You may view the code and download the APK to use the app. Copying, changing or redistributing the code, and using the Jhotpot Hisab or Cavelen names and logos, need written permission. See [LICENSE](LICENSE).

@@ -1,0 +1,36 @@
+Copyright (c) 2026 Cavelen Software Ltd. All rights reserved.
+
+Jhotpot Hisab (ঝটপট হিসাব): source code, resources, images and
+documentation in this repository (the "Software").
+
+The Software is proprietary. It is not open source.
+
+YOU MAY
+  - view the source code in this repository;
+  - download the APK files published on this repository's Releases page and
+    install them on your own devices to use the app.
+
+YOU MAY NOT, without prior written permission from Cavelen Software Ltd.,
+  - copy, modify, translate or build upon the Software or any part of it;
+  - publish, distribute, sublicense, sell or rent the Software, including
+    rebuilt or modified APK files;
+  - use the names "Jhotpot Hisab", "ঝটপট হিসাব" or "Cavelen", or the app's
+    logos and icons, for any other app, product or service.
+
+GitHub's Terms of Service let GitHub users view and fork public repositories
+on GitHub. That does not grant any of the rights listed above.
+
+THIRD-PARTY COMPONENTS
+The Software uses third-party libraries and data that keep their own
+licenses, including the libraries listed in android/gradle/libs.versions.toml
+and the Unicode data covered by android/app/src/main/resources/unicode-license.txt.
+
+NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+CAVELEN SOFTWARE LTD. BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OF IT.
+
+For permission to use the Software in other ways, contact Cavelen Software Ltd.
