@@ -28,7 +28,7 @@ Jhotpot Hisab is a 100% offline-first Android application built with Kotlin, Jet
 ## Package & Migration Notes
 
 - Gradle project name: `JhotpotHisab`
-- `applicationId` & `namespace`: `com.cavelen.jhotpothisab` (configured for a new, unpublished build). If upgrading an existing device install that previously used `com.smarthisab.app`, keep `com.smarthisab.app` as the release `applicationId` or export local Room (`smart_hisab.db`) / DataStore (`smart_hisab_prefs`) data before uninstalling.
+- `applicationId` & `namespace`: `com.cavelen.jhotpothisab`. If upgrading an existing device install that previously used `com.smarthisab.app`, keep `com.smarthisab.app` as the release `applicationId` or export local Room (`smart_hisab.db`) / DataStore (`smart_hisab_prefs`) data before uninstalling.
 - **Firebase Config**: Place your `google-services.json` from Firebase Console (package `com.cavelen.jhotpothisab`) at `android/app/google-services.json` before building release/FCM-enabled APKs. The `com.google.gms.google-services` plugin activates automatically when `google-services.json` is present.
 
 ## Project Structure
@@ -46,8 +46,9 @@ Jhotpot Hisab is a 100% offline-first Android application built with Kotlin, Jet
 
 ## Build & Test (Android Studio / Gradle)
 
+Install JDK 17, Gradle 8.10.2 and Android SDK Platform 35. Run from the repository root.
+
 ```bash
 cd android
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
+gradle testDebugUnitTest assembleDebug
 ```
