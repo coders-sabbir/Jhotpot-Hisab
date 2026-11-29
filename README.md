@@ -2,13 +2,19 @@
 
 ছোট দোকানের জন্য অফলাইন অ্যান্ড্রয়েড অ্যাপ। কেজি, গ্রাম, লিটার বা পিস ধরে বিল করুন, নগদ টাকা নিলে কত ফেরত দেবেন দেখুন, আর বাকিতে বিক্রি করলে ক্রেতার খাতায় পাওনা রাখুন।
 
-Jhotpot Hisab helps shopkeepers in Bangladesh record sales in Bangla or English. Bills, unfinished sales and customer balances are saved on the device, so you can keep serving customers without an internet connection.
+## ফোনে ইনস্টল করুন
 
-**[Download the latest APK](https://github.com/coders-sabbir/Jhotpot-Hisab/releases/latest/download/JhotpotHisab.apk)** · [All releases](https://github.com/coders-sabbir/Jhotpot-Hisab/releases) · [Changelog](CHANGELOG.md)
+<a href="https://github.com/coders-sabbir/Jhotpot-Hisab/releases/latest/download/JhotpotHisab.apk"><img src="docs/images/download-android.png" width="280" alt="ঝটপট হিসাব অ্যাপ ডাউনলোড করুন — Download for Android"></a>
 
-Requires Android 8.0 or later. To download from this private repository, sign in to GitHub with an account that has access.
+১. অ্যান্ড্রয়েড ফোনে উপরের সবুজ বোতামে চাপুন।<br>
+২. ডাউনলোড শেষ হলে ফোনের **Downloads** থেকে `JhotpotHisab.apk` খুলুন।<br>
+৩. **ইনস্টল (Install)** চাপুন।
+
+অ্যান্ড্রয়েড ৮.০ বা পরের সংস্করণ লাগবে। ডাউনলোড করতে এই রিপোজিটরিতে প্রবেশাধিকার আছে এমন GitHub অ্যাকাউন্ট দিয়ে সাইন ইন করুন।
 
 ## At the counter
+
+Jhotpot Hisab helps shopkeepers in Bangladesh record sales in Bangla or English. Bills, unfinished sales and customer balances are saved on the device, so you can keep serving customers without an internet connection.
 
 - **Weigh or count an item.** Enter its quantity and rate. For a 250 g sale, enter the weight in grams and the price per kilogram. Use litres for liquids and whole pieces for counted items.
 - **Take a payment.** Enter the amount received to see the change. If a customer pays part of the bill or takes the whole purchase on credit, save the balance under their name.
@@ -17,6 +23,8 @@ Requires Android 8.0 or later. To download from this private repository, sign in
 - **Review sales.** Browse saved bills, correct a payment or export a daily, weekly or monthly sales report as a PDF.
 
 Switch between বাংলা and English in Settings. Billing and sales history work offline. Optional app-update notifications use Firebase Cloud Messaging.
+
+[আগের সংস্করণ (All releases)](https://github.com/coders-sabbir/Jhotpot-Hisab/releases) · [কী বদলেছে (Changelog)](CHANGELOG.md)
 
 ## Build and test
 
