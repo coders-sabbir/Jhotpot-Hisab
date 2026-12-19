@@ -39,4 +39,12 @@ Gradle writes the APK to `android/app/build/outputs/apk/debug/app-debug.apk`. Se
 
 ## License
 
-Copyright © 2026 Cavelen Software Ltd. All rights reserved. You may view the source and install the published APK on your own devices. Other uses, including modification and redistribution, require written permission as described in the [license](LICENSE).
+Copyright © 2026 Cavelen Soft Ltd. Licensed under the custom [Jhotpot Hisab Source-Available License 1.0](LICENSE).
+
+You may study, modify, build and share the source code or APK free of charge. Personal, educational, research and internal business use are permitted, including using the app for your own shop's billing and accounts.
+
+You may not sell or rent the original or modified software, or provide its functionality through paid hosting, subscriptions or other paid services, without separate prior written permission from Cavelen Soft Ltd. Shared copies must retain the license, attribution and the same restrictions; modified versions must be identified. Third-party components retain their own licenses.
+
+This project is source-available, not OSI-approved open source. The [LICENSE](LICENSE) contains the full terms.
+
+বাংলায় সংক্ষেপে: code পরিবর্তন, build ও বিনামূল্যে শেয়ার করা যাবে। নিজের দোকানের billing ও হিসাবের জন্য ব্যবহার করা যাবে। তবে Cavelen Soft Ltd.-এর আলাদা লিখিত অনুমতি ছাড়া মূল বা পরিবর্তিত অ্যাপ/code বিক্রি, ভাড়া বা paid service হিসেবে দেওয়া যাবে না। শেয়ার করা কপিতে license, attribution ও একই বিধিনিষেধ রাখতে হবে।
