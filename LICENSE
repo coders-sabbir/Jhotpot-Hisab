@@ -1,36 +1,86 @@
-Copyright (c) 2026 Cavelen Software Ltd. All rights reserved.
+Jhotpot Hisab Source-Available License 1.0
 
-Jhotpot Hisab (ঝটপট হিসাব): source code, resources, images and
-documentation in this repository (the "Software").
+Copyright (c) 2026 Cavelen Soft Ltd.
+All rights reserved except as expressly granted below.
 
-The Software is proprietary. It is not open source.
+1. SCOPE AND OWNERSHIP
+"Software" means the Jhotpot Hisab source code, documentation and other
+materials made available under this license, including copies, modified
+versions and derivative works of those materials. This license applies only
+to rights that Cavelen Soft Ltd. (the "Licensor") is entitled to grant.
+The Licensor retains ownership of its original materials. Contributors retain
+ownership of their own original contributions; this license does not transfer
+copyright ownership. Separately licensed third-party materials are excluded
+as explained in section 6.
 
-YOU MAY
-  - view the source code in this repository;
-  - download the APK files published on this repository's Releases page and
-    install them on your own devices to use the app.
+2. PERMITTED USE
+Subject to these terms, the Licensor grants you a worldwide, non-exclusive,
+royalty-free license to view, download, run, copy, study, modify, translate,
+build and create derivative works of the Software, and to share source code
+and compiled versions free of charge.
 
-YOU MAY NOT, without prior written permission from Cavelen Software Ltd.,
-  - copy, modify, translate or build upon the Software or any part of it;
-  - publish, distribute, sublicense, sell or rent the Software, including
-    rebuilt or modified APK files;
-  - use the names "Jhotpot Hisab", "ঝটপট হিসাব" or "Cavelen", or the app's
-    logos and icons, for any other app, product or service.
+Personal, educational, research and internal business use are permitted.
+In particular, a shop or other business may use the Software, including a
+modified version, for its own billing, sales records and customer accounts.
+Charging customers for the shop's own goods or services is permitted; this
+is different from charging for the Software or access to its functionality.
+Bills, reports, customer records and other ordinary output are not subject
+to this license merely because the Software produced them.
 
-GitHub's Terms of Service let GitHub users view and fork public repositories
-on GitHub. That does not grant any of the rights listed above.
+3. NO SALE OR PAID SOFTWARE SERVICE
+Without a separate prior written license from the Licensor, you may not:
+- sell, rent, lease or charge a license, download or distribution fee for the
+  Software, including modified versions, derivative works or any substantial
+  portion incorporated into another product;
+- offer the Software or its functionality to others as a paid service,
+  including paid hosting, software-as-a-service, subscriptions or paid access;
+- evade these restrictions by requiring a payment for a bundle, membership
+  or another product or service as a condition of obtaining the Software or
+  accessing its functionality.
 
-THIRD-PARTY COMPONENTS
-The Software uses third-party libraries and data that keep their own
-licenses, including the libraries listed in android/gradle/libs.versions.toml
-and the Unicode data covered by android/app/src/main/resources/unicode-license.txt.
+Free redistribution and free hosting are permitted subject to this license.
+These restrictions apply equally to original and modified versions.
 
-NO WARRANTY
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-CAVELEN SOFTWARE LTD. BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OF IT.
+4. REDISTRIBUTION AND MODIFICATIONS
+If you share the Software or a derivative work, in source or compiled form:
+- include this license and retain applicable copyright, attribution and
+  third-party notices; for an app, make them available in the distribution
+  or through a readily accessible notice in the app;
+- provide recipients with the permissions and restrictions of this license
+  for the Software and your modifications to it; do not impose conflicting
+  terms or remove the no-sale and no-paid-service restrictions;
+- clearly identify modified versions as modified, describe the changes and
+  do not present them as official releases of the Licensor.
 
-For permission to use the Software in other ways, contact Cavelen Software Ltd.
+5. NAMES AND BRANDING
+This license does not grant trademark rights in "Cavelen", "Cavelen Soft
+Ltd.", "Jhotpot Hisab", "ঝটপট হিসাব", or associated logos and icons.
+Accurate attribution and identification of the original Software are
+permitted. Do not imply endorsement or official status for a modified app,
+product or service. Redistribution of an unmodified app free of charge may
+retain its existing branding.
+
+6. THIRD-PARTY COMPONENTS
+Third-party code, libraries, fonts and data remain governed by their own
+licenses. This license does not replace or restrict rights granted by those
+licenses. Preserve their required notices, including notices for dependencies
+listed in android/gradle/libs.versions.toml and the Unicode data covered by
+android/app/src/main/resources/unicode-license.txt.
+
+7. TERMINATION AND RESERVED RIGHTS
+Permissions under this license terminate if you breach its terms. No rights
+are granted beyond those expressly stated, and rights that applicable law
+provides independently of this license are unaffected. The Licensor may
+grant separate written permissions for uses otherwise restricted here.
+
+8. NO WARRANTY OR LIABILITY
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE LICENSOR OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE
+OR ITS USE, WHETHER IN CONTRACT, TORT OR OTHERWISE.
+
+This is a custom source-available license, not an OSI-approved open-source
+license. For separate commercial permissions, contact Cavelen Soft Ltd.
+through https://github.com/coders-sabbir/Jhotpot-Hisab.
